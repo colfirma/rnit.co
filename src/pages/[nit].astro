@@ -1,0 +1,344 @@
+---
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  ExternalLink,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
+import { CopyButton } from "../components/CopyButton";
+import { ShareBar } from "../components/ShareBar";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  buildColfirmaProfileUrl,
+  buildColfirmaTaxCalendarUrl,
+  buildWhatsAppSummary,
+  CACHE_CONTROL_NO_STORE,
+  CACHE_CONTROL_PUBLIC_FOUND,
+  fetchCompanyCard,
+} from "../lib/colfirmaClient";
+import { parseNitInput } from "../lib/nit";
+
+export const prerender = false;
+
+const rawParam = Astro.params.nit ?? "";
+const parsed = parseNitInput(rawParam);
+
+if (!parsed || !/^\d/.test(rawParam.replace(/[\s.]/g, ""))) {
+  return new Response("Not found", { status: 404 });
+}
+
+if (rawParam !== parsed.digits) {
+  return Astro.redirect(`/${parsed.digits}`, 302);
+}
+
+const origin = Astro.url.origin;
+const rnitUrl = `${origin}/${parsed.digits}`;
+const ogImageUrl = `${origin}/og/${parsed.digits}.png`;
+
+const apiUrl = process.env.COLFIRMA_API_URL ?? import.meta.env.COLFIRMA_API_URL;
+const secret = process.env.RNIT_API_SECRET ?? import.meta.env.RNIT_API_SECRET;
+
+const result = parsed.isCompany
+  ? await fetchCompanyCard(parsed.digits, { apiUrl, secret })
+  : null;
+
+const company = result?.kind === "found" ? result.data : null;
+
+if (result?.kind === "found") {
+  Astro.response.headers.set("Cache-Control", CACHE_CONTROL_PUBLIC_FOUND);
+} else {
+  Astro.response.headers.set("Cache-Control", CACHE_CONTROL_NO_STORE);
+  if (result?.kind === "not-found") {
+    Astro.response.status = 404;
+  } else if (result?.kind === "unavailable") {
+    Astro.response.status = 503;
+  }
+}
+
+const pageTitle = company
+  ? `${company.name} · NIT ${company.formattedNit} | rnit.co`
+  : `NIT ${parsed.formatted} — Dígito de verificación | rnit.co`;
+
+const pageDescription = company
+  ? [
+      company.status?.label,
+      company.lastRenewalYear ? `Renovada ${company.lastRenewalYear}` : null,
+      company.location,
+      company.economicActivities[0]
+        ? `CIIU ${company.economicActivities[0].code}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · ")
+  : `Consulta del número ${parsed.formatted} en rnit.co.`;
+
+function statusPillClasses(color: "green" | "yellow" | "red" | "gray") {
+  switch (color) {
+    case "green":
+      return "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200";
+    case "yellow":
+      return "bg-amber-50 text-amber-800 ring-1 ring-amber-200";
+    case "red":
+      return "bg-red-50 text-red-800 ring-1 ring-red-200";
+    default:
+      return "bg-slate-100 text-slate-700 ring-1 ring-slate-200";
+  }
+}
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={rnitUrl}
+  robots="noindex, follow"
+  ogTitle={company ? `${company.name} (${company.formattedNit})` : pageTitle}
+  ogDescription={pageDescription}
+  ogImage={company ? ogImageUrl : undefined}
+  ogImageAlt={company ? `Ficha rápida de ${company.name}` : undefined}
+>
+  <section class="py-10 sm:py-14">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <a
+        href="/"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-[#0e3064] transition-colors"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <span>Volver al lector de RUT y buscador</span>
+      </a>
+
+      {company ? (
+        <article class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              {company.status && (
+                <span
+                  class={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${statusPillClasses(company.status.color)}`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {company.status.label}
+                    {company.lastRenewalYear
+                      ? ` · Renovada ${company.lastRenewalYear}`
+                      : ""}
+                  </span>
+                </span>
+              )}
+
+              {company.score && (
+                <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#1d4ed8] ring-1 ring-blue-200">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Puntaje Colfirma {company.score.badgeText}/100</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <h1 class="mt-4 text-2xl font-bold tracking-tight text-[#0e3064] sm:text-3xl">
+            {company.name}
+          </h1>
+
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <span class="font-mono text-xl font-bold text-[#1d4ed8] tabular-nums sm:text-2xl">
+              NIT {company.formattedNit}
+            </span>
+            <CopyButton
+              client:load
+              value={company.nit}
+              label="Copiar sin DV"
+            />
+            <CopyButton
+              client:load
+              value={company.formattedNit}
+              label="Copiar con DV"
+            />
+          </div>
+
+          <div class="mt-6 border-t border-slate-100 pt-5">
+            <ShareBar
+              client:load
+              rnitUrl={rnitUrl}
+              whatsappText={buildWhatsAppSummary(company, rnitUrl)}
+              ogImagePath={`/og/${company.nit}.png`}
+            />
+          </div>
+
+          <dl class="mt-6 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2">
+            <div class="rounded-xl bg-slate-50 p-3.5">
+              <dt class="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Ubicación</span>
+              </dt>
+              <dd class="mt-1 text-sm font-semibold text-slate-900">
+                {company.location}
+              </dd>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 p-3.5">
+              <dt class="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tipo y trayectoria</span>
+              </dt>
+              <dd class="mt-1 text-sm font-semibold text-slate-900">
+                {[
+                  company.companyTypeLabel,
+                  company.sizeLabel,
+                  company.ageLabel,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "Persona jurídica"}
+              </dd>
+            </div>
+
+            {company.registrationDateLabel && (
+              <div class="rounded-xl bg-slate-50 p-3.5">
+                <dt class="text-xs font-medium text-slate-500">
+                  Fecha de matrícula
+                </dt>
+                <dd class="mt-1 text-sm font-semibold text-slate-900">
+                  {company.registrationDateLabel}
+                </dd>
+              </div>
+            )}
+
+            {company.establishmentsLabel && (
+              <div class="rounded-xl bg-slate-50 p-3.5">
+                <dt class="text-xs font-medium text-slate-500">
+                  Establecimientos
+                </dt>
+                <dd class="mt-1 text-sm font-semibold text-slate-900">
+                  {company.establishmentsLabel}
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          {company.economicActivities.length > 0 && (
+            <div class="mt-5 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+              <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Actividades económicas (CIIU)
+              </div>
+              <ul class="mt-2 space-y-1.5 text-sm text-slate-800">
+                {company.economicActivities.map((act) => (
+                  <li class="flex items-start gap-2">
+                    <span class="rounded bg-white px-1.5 py-0.5 font-mono text-xs font-bold text-[#0e3064] ring-1 ring-slate-200">
+                      {act.code}
+                    </span>
+                    <span>{act.description}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {(company.signals.secop2ContractCount > 0 ||
+            company.signals.dianTradeCount > 0 ||
+            company.signals.rntCount > 0 ||
+            company.contactTeaser.length > 0) && (
+            <div class="mt-5 flex flex-wrap gap-2">
+              {company.signals.secop2ContractCount > 0 && (
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                  {company.signals.secop2ContractCount} contratos SECOP II
+                </span>
+              )}
+              {company.signals.dianTradeCount > 0 && (
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                  {company.signals.dianTradeCount} registros de comercio exterior
+                </span>
+              )}
+              {company.signals.rntCount > 0 && (
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                  Registro Nacional de Turismo ({company.signals.rntCount})
+                </span>
+              )}
+              {company.contactTeaser.length > 0 && (
+                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-[#1d4ed8]">
+                  Contacto disponible en Colfirma: {company.contactTeaser.join(" · ")}
+                </span>
+              )}
+            </div>
+          )}
+
+          <div class="mt-7 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <a
+              href={buildColfirmaProfileUrl(company.profilePath, "nit-card")}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d4ed8] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 transition-colors"
+            >
+              <span>Ver ficha completa, contratos y contacto en Colfirma</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href={buildColfirmaTaxCalendarUrl(company.nit, "nit-card")}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-[#0e3064] hover:bg-slate-50 transition-colors"
+            >
+              <Calendar className="h-4 w-4 text-[#1d4ed8]" aria-hidden="true" />
+              <span>Calendario tributario</span>
+            </a>
+          </div>
+        </article>
+      ) : !parsed.isCompany ? (
+        <article class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+            Dígito de verificación calculado localmente
+          </div>
+          <h1 class="mt-4 font-mono text-2xl font-bold text-[#0e3064] tabular-nums sm:text-3xl">
+            {parsed.formatted}
+          </h1>
+          <p class="mt-3 text-sm leading-relaxed text-slate-600">
+            El número <strong class="font-mono tabular-nums">{parsed.digits}</strong> tiene dígito de verificación <strong class="font-mono">{parsed.calculatedDv}</strong> según la regla módulo 11 de la DIAN.
+          </p>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Por privacidad, la consulta empresarial en línea aplica únicamente a NITs de personas jurídicas (9 dígitos iniciados en 8 o 9). Si tienes el RUT en PDF de esta persona, puedes leerlo localmente en el{" "}
+            <a href="/#lector-rut" class="font-semibold text-[#1d4ed8] hover:underline">
+              lector de RUT
+            </a>
+            .
+          </p>
+        </article>
+      ) : result?.kind === "unavailable" ? (
+        <article class="mt-5 rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="inline-flex items-center gap-2 text-amber-800">
+            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+            <h1 class="text-lg font-bold">
+              No pudimos consultar la empresa en este momento
+            </h1>
+          </div>
+          <p class="mt-2 font-mono text-lg font-semibold text-[#1d4ed8] tabular-nums">
+            NIT {parsed.formatted}
+          </p>
+          <p class="mt-2 text-sm text-slate-600">
+            El servicio de consulta no respondió temporalmente. Intenta recargar en unos segundos o consulta directamente en Colfirma.
+          </p>
+        </article>
+      ) : (
+        <article class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <h1 class="text-xl font-bold text-[#0e3064]">
+            No encontramos una empresa con el NIT {parsed.formatted}
+          </h1>
+          <p class="mt-2 text-sm text-slate-600">
+            El dígito de verificación calculado para <span class="font-mono tabular-nums">{parsed.digits}</span> es <strong>{parsed.calculatedDv}</strong>, pero no aparece una ficha empresarial publicada con ese número.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a
+              href={`https://colfirma.com/empresas?q=${parsed.digits}&utm_source=rnit&utm_medium=referral&utm_campaign=not-found`}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-2 rounded-xl bg-[#1d4ed8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"
+            >
+              <span>Buscar en Colfirma</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </article>
+      )}
+    </div>
+  </section>
+</BaseLayout>

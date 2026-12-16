@@ -1,0 +1,94 @@
+---
+import { NitQuickInput } from "../components/NitQuickInput";
+import { RutReader } from "../components/RutReader";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="rnit.co — Consultar NIT y leer RUT PDF gratis en Colombia"
+  description="Verifica cualquier NIT colombiano al instante con su dígito de verificación o extrae los datos de uno o varios RUT en PDF directo a Excel, 100% en tu navegador."
+  canonical="https://rnit.co/"
+>
+  <section id="consultar" class="border-b border-slate-200/80 bg-white py-12 sm:py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <p class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#1d4ed8] ring-1 ring-blue-200/80">
+          Atajo de NIT + Lector local de RUT
+        </p>
+        <h1 class="mt-4 text-3xl font-bold tracking-tight text-[#0e3064] sm:text-5xl">
+          Consulta un NIT al instante o pasa tu RUT PDF a Excel
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+          Escribe cualquier NIT después de <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-[#0e3064]">rnit.co/</code> para compartir una tarjeta verificable en WhatsApp, o suelta tus PDFs del RUT aquí abajo sin subirlos a ningún servidor.
+        </p>
+      </div>
+
+      <div class="mt-8">
+        <NitQuickInput client:load />
+      </div>
+    </div>
+  </section>
+
+  <section id="lector-rut" class="py-12 sm:py-14">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-[#0e3064]">
+            Lector de RUT (Formulario 001 DIAN)
+          </h2>
+          <p class="mt-1 text-sm text-slate-600">
+            Sube un archivo para ver su ficha o arrastra 10, 20 o 50 RUTs de proveedores para copiarlos en una sola tabla.
+          </p>
+        </div>
+      </div>
+
+      <RutReader client:load />
+    </div>
+  </section>
+
+  <section class="border-t border-slate-200/80 bg-white py-12 sm:py-14">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <h2 class="text-xl font-bold text-[#0e3064]">
+        Cómo funciona y preguntas frecuentes
+      </h2>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-3">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+          <div class="text-xs font-bold uppercase tracking-wide text-[#1d4ed8]">
+            1. Enlace directo
+          </div>
+          <h3 class="mt-2 font-bold text-[#0e3064]">
+            Pega rnit.co/NIT en WhatsApp
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Acepta NITs con o sin puntos y guion (<code class="font-mono text-xs">rnit.co/890.903.938-8</code>). La vista previa en WhatsApp muestra de una vez el nombre legal, estado y ciudad de la empresa.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+          <div class="text-xs font-bold uppercase tracking-wide text-[#1d4ed8]">
+            2. Privacidad total
+          </div>
+          <h3 class="mt-2 font-bold text-[#0e3064]">
+            Tu RUT nunca sale de tu equipo
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            El PDF se lee completamente en tu navegador. Si es una persona natural, no se hace ninguna petición al servidor. Si es persona jurídica, solo consultamos el NIT para confirmar si está activa.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+          <div class="text-xs font-bold uppercase tracking-wide text-[#1d4ed8]">
+            3. Ficha completa
+          </div>
+          <h3 class="mt-2 font-bold text-[#0e3064]">
+            Conecta con Colfirma cuando necesites más
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Cada tarjeta empresarial enlaza a la ficha completa en Colfirma, donde puedes consultar establecimientos, contratos públicos, calendario tributario e información empresarial adicional.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

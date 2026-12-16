@@ -1,0 +1,73 @@
+export const DIAN_RESPONSIBILITIES: Record<string, string> = {
+  "01": "Aporte especial para la administración de justicia",
+  "02": "Gravamen a los movimientos financieros",
+  "03": "Impuesto al patrimonio",
+  "04": "Impuesto sobre la renta y complementario régimen especial",
+  "05": "Impuesto sobre la renta y complementario régimen ordinario",
+  "06": "Ingresos y patrimonio",
+  "07": "Retención en la fuente a título de renta",
+  "08": "Retención timbre nacional",
+  "09": "Retención en la fuente en el impuesto sobre las ventas",
+  "10": "Obligado aduanero",
+  "11": "Ventas régimen común",
+  "12": "Ventas régimen simplificado",
+  "13": "Gran contribuyente",
+  "14": "Informante de exógena",
+  "15": "Autorretenedor",
+  "16": "Obligación a facturar por ingresos bienes y/o servicios excluidos",
+  "17": "Profesionales de compra y venta de divisas",
+  "18": "Precios de transferencia",
+  "19": "Productor de bienes y/o servicios exentos",
+  "20": "Obtención NIT",
+  "21": "Declarar ingreso o salida del país de divisas o moneda legal",
+  "22": "Obligado a cumplir deberes formales a nombre de terceros",
+  "23": "Agente de retención en ventas",
+  "24": "Declaración consolidada precios de transferencia",
+  "26": "Declaración individual precios de transferencia",
+  "32": "Impuesto nacional a la gasolina y al ACPM",
+  "33": "Impuesto nacional al consumo",
+  "34": "Régimen simplificado impuesto nacional al consumo",
+  "35": "Impuesto a la riqueza",
+  "36": "Establecimiento permanente",
+  "37": "Obligado a facturar electrónicamente",
+  "38": "Facturación electrónica voluntaria",
+  "39": "Proveedor de servicios tecnológicos PST",
+  "40": "Incentivo a la creación de nuevos empleos",
+  "41": "Declaración anual de activos en el exterior",
+  "42": "Obligado a llevar contabilidad",
+  "45": "Autorretenedor de rendimientos financieros",
+  "46": "IVA prestadores de servicios desde el exterior",
+  "47": "Régimen Simple de Tributación - SIMPLE",
+  "48": "Impuesto sobre las ventas - IVA",
+  "49": "No responsable de IVA",
+  "50": "No responsable de consumo restaurantes y bares",
+  "51": "Agente retención impuesto sobre las ventas prestadores de servicios desde el exterior",
+  "52": "Facturador electrónico",
+  "53": "Persona jurídica no responsable de IVA",
+  "54": "Intercambio automático de información CRS",
+  "55": "Informante de beneficiarios finales",
+  "56": "Impuesto al carbono",
+  "57": "Impuesto nacional sobre productos plásticos de un solo uso",
+  "58": "Impuesto saludable - bebidas ultraprocesadas azucaradas",
+  "59": "Impuesto saludable - productos comestibles ultraprocesados",
+  "60": "Presencia económica significativa",
+  "61": "Sujeto obligado a reportar operaciones con criptoactivos",
+  "62": "Autorretenedor impuesto sobre la renta",
+  "63": "Impuesto de timbre nacional",
+  "64": "Tributación mínima - tasa mínima de tributación",
+  "65": "Impuesto a los juegos de suerte y azar",
+  "66": "Declaración de renta por presencia económica significativa",
+};
+
+export interface ResponsibilityBadge {
+  code: string;
+  label: string;
+}
+
+export function describeResponsibility(code: string): ResponsibilityBadge {
+  const normalized = code.trim().padStart(2, "0");
+  return {
+    code: normalized,
+    label: DIAN_RESPONSIBILITIES[normalized] ?? `Responsabilidad ${normalized}`,
+  };
+}
