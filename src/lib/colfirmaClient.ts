@@ -66,33 +66,37 @@ export function readColfirmaEnv() {
   return { apiUrl, apiKey, ogUrl };
 }
 
-interface RawColfirmaPreview {
-  summary?: {
-    nit?: string;
-    formattedNit?: string;
-    name?: string;
-    sigla?: string | null;
-    profilePath?: string;
-    location?: string;
-    sizeLabel?: string | null;
-    companyTypeLabel?: string | null;
-    registrationDateLabel?: string | null;
-    ageLabel?: string | null;
-    lastRenewalYear?: number | null;
-    status?: {
-      label?: string;
-      color?: "green" | "yellow" | "red" | "gray";
-    } | null;
-    establishmentsLabel?: string | null;
-    economicActivities?: Array<{ code?: string; description?: string }>;
-    score?: {
-      reading?: { kind?: string; level?: string; score?: number };
-      label?: string;
-      badgeText?: string;
-      title?: string;
-      reasonsText?: string;
-    } | null;
-  };
+interface RawSummaryFields {
+  nit?: string;
+  formattedNit?: string;
+  name?: string;
+  sigla?: string | null;
+  profilePath?: string;
+  location?: string;
+  sizeLabel?: string | null;
+  companyTypeLabel?: string | null;
+  registrationDateLabel?: string | null;
+  ageLabel?: string | null;
+  lastRenewalYear?: number | null;
+  status?: {
+    label?: string;
+    color?: "green" | "amber" | "yellow" | "red" | "gray";
+  } | null;
+  establishmentsLabel?: string | null;
+  economicActivities?: Array<{ code?: string; description?: string }>;
+  score?: {
+    value?: number | null;
+    level?: string | null;
+    reading?: { kind?: string; level?: string; score?: number };
+    label?: string;
+    badgeText?: string;
+    title?: string;
+    reasonsText?: string;
+  } | null;
+}
+
+interface RawColfirmaPreview extends RawSummaryFields {
+  summary?: RawSummaryFields;
   contact?: {
     kind?: string;
     teaser?: string[];
@@ -124,7 +128,7 @@ export function normalizeColfirmaPreview(
   nit: string,
   raw: RawColfirmaPreview,
 ): CompanyCardData | null {
-  const s = raw.summary;
+  const s = raw.summary ?? raw;
   if (!s?.name) return null;
 
   const statusColor = s.status?.color;
@@ -137,7 +141,9 @@ export function normalizeColfirmaPreview(
           statusColor === "red" ||
           statusColor === "gray"
             ? statusColor
-            : ("gray" as const),
+            : statusColor === "amber"
+              ? ("yellow" as const)
+              : ("gray" as const),
       }
     : null;
 
@@ -162,8 +168,8 @@ export function normalizeColfirmaPreview(
       .map((a) => ({ code: a.code, description: a.description })),
     score: s.score?.badgeText
       ? {
-          value: s.score.reading?.score ?? null,
-          level: s.score.reading?.level ?? null,
+          value: s.score.value ?? s.score.reading?.score ?? null,
+          level: s.score.level ?? s.score.reading?.level ?? null,
           badgeText: s.score.badgeText,
           label: s.score.label ?? `Puntaje Colfirma ${s.score.badgeText}`,
           title: s.score.title ?? "Puntaje Colfirma",

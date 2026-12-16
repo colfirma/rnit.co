@@ -41,15 +41,82 @@ const SAMPLE_PREVIEW = {
   publicWebsite: null,
 };
 
+const SAMPLE_FLAT_SNAPSHOT = {
+  nit: "890903938",
+  formattedNit: "890.903.938-8",
+  name: "BANCOLOMBIA S.A.",
+  sigla: null,
+  profilePath: "/empresa/bancolombia-890903938",
+  location: "MEDELLIN, ANTIOQUIA",
+  sizeLabel: "Grande",
+  companyTypeLabel: "Sociedad Comercial",
+  registrationDateLabel: "22 de noviembre de 1984",
+  ageLabel: "42 años",
+  lastRenewalYear: 2026,
+  status: { label: "Activa · Renovación atrasada", color: "amber" as const },
+  establishmentsLabel: "553 establecimientos activos",
+  economicActivities: [{ code: "6412", description: "Bancos comerciales" }],
+  score: {
+    value: 97,
+    level: "consolidated",
+    badgeText: "97",
+    label: "Puntaje Colfirma 97 de 100",
+    title: "Puntaje Colfirma",
+    reasonsText: "Renovó en 2026",
+  },
+  signals: {
+    secop2ContractCount: 227,
+    isSecop2Provider: true,
+    rntCount: 0,
+    dianTradeCount: 18,
+    hasFinancials: false,
+  },
+  publicWebsite: null,
+};
+
 describe("colfirmaClient", () => {
-  it("normalizes preview payloads and generates referral URLs", () => {
+  it("normalizes legacy nested preview payloads and generates referral URLs", () => {
     const data = normalizeColfirmaPreview("890903938", SAMPLE_PREVIEW);
     expect(data).not.toBeNull();
     expect(data?.name).toBe("BANCOLOMBIA S.A.");
     expect(data?.score?.badgeText).toBe("97");
+    expect(data?.score?.value).toBe(97);
     expect(buildColfirmaProfileUrl(data?.profilePath ?? "")).toBe(
       "https://colfirma.com/empresa/bancolombia-890903938",
     );
+  });
+
+  it("normalizes flat PublicCompanySnapshot payloads and maps amber status to yellow", () => {
+    const scored = normalizeColfirmaPreview("890903938", SAMPLE_FLAT_SNAPSHOT);
+    expect(scored).not.toBeNull();
+    expect(scored?.status).toEqual({
+      label: "Activa · Renovación atrasada",
+      color: "yellow",
+    });
+    expect(scored?.score).toEqual({
+      value: 97,
+      level: "consolidated",
+      badgeText: "97",
+      label: "Puntaje Colfirma 97 de 100",
+      title: "Puntaje Colfirma",
+      reasonsText: "Renovó en 2026",
+    });
+    expect(scored?.contactTeaser).toEqual([]);
+
+    const unscored = normalizeColfirmaPreview("890903938", {
+      ...SAMPLE_FLAT_SNAPSHOT,
+      score: {
+        value: null,
+        level: null,
+        badgeText: "Atrasada",
+        label: "Puntaje Colfirma · Renovación atrasada",
+        title: "Puntaje Colfirma",
+        reasonsText: "Renovación atrasada",
+      },
+    });
+    expect(unscored?.score?.value).toBeNull();
+    expect(unscored?.score?.level).toBeNull();
+    expect(unscored?.score?.badgeText).toBe("Atrasada");
   });
 
   it("never queries upstream for personal cedulas", async () => {
