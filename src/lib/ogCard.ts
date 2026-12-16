@@ -4,16 +4,18 @@ import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import resvgWasm from "@resvg/resvg-wasm/index_bg.wasm?module";
 import satoriWasm from "satori/layout.wasm?module";
 import satori, { init as initSatori } from "satori/standalone";
-import type { CompanyCardData } from "./colfirmaClient";
+import { type CompanyCardData, formatScoreValue } from "./colfirmaClient";
 
 let wasmInitPromise: Promise<void> | null = null;
 
 function ensureWasm(): Promise<void> {
   if (!wasmInitPromise) {
-    wasmInitPromise = Promise.all([
-      initWasm(resvgWasm),
-      initSatori(satoriWasm),
-    ]).then(() => undefined);
+    wasmInitPromise = Promise.all([initWasm(resvgWasm), initSatori(satoriWasm)])
+      .then(() => undefined)
+      .catch((err) => {
+        wasmInitPromise = null;
+        throw err;
+      });
   }
   return wasmInitPromise;
 }
@@ -93,6 +95,7 @@ export async function renderCompanyOgPng(
       ? `${company.status.label} · Renovada ${company.lastRenewalYear}`
       : company.status.label
     : "Ficha empresarial";
+  const scoreBadge = formatScoreValue(company.score);
 
   // biome-ignore lint/suspicious/noExplicitAny: Satori virtual DOM accepts plain element trees without React runtime on the server
   const tree: any = {
@@ -165,6 +168,7 @@ export async function renderCompanyOgPng(
                 props: {
                   style: {
                     display: "flex",
+                    flexWrap: "wrap",
                     alignItems: "center",
                     gap: "16px",
                   },
@@ -186,7 +190,7 @@ export async function renderCompanyOgPng(
                         children: statusLabel,
                       },
                     },
-                    company.score
+                    scoreBadge
                       ? {
                           type: "div",
                           props: {
@@ -201,7 +205,7 @@ export async function renderCompanyOgPng(
                               fontSize: "22px",
                               fontWeight: 700,
                             },
-                            children: `Puntaje ${company.score.badgeText}/100`,
+                            children: `Puntaje ${scoreBadge}`,
                           },
                         }
                       : null,
@@ -513,9 +517,12 @@ async function renderSatoriPng(tree: any): Promise<Uint8Array> {
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: 1200 },
   });
-  const rendered = resvg.render();
-  const png = rendered.asPng();
-  rendered.free();
-  resvg.free();
-  return png;
+  let rendered: ReturnType<typeof resvg.render> | null = null;
+  try {
+    rendered = resvg.render();
+    return rendered.asPng();
+  } finally {
+    rendered?.free();
+    resvg.free();
+  }
 }

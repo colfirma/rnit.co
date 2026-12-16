@@ -3,6 +3,7 @@ import {
   buildColfirmaProfileUrl,
   buildWhatsAppSummary,
   fetchCompanyCard,
+  formatScoreValue,
   normalizeColfirmaPreview,
   readColfirmaEnv,
 } from "./colfirmaClient";
@@ -93,8 +94,39 @@ describe("colfirmaClient", () => {
     expect("ogUrl" in env).toBe(false);
 
     vi.unstubAllEnvs();
+    vi.stubEnv("COLFIRMA_API_URL", "   ");
+    vi.stubEnv("RNIT_CO_API_KEY", "");
     vi.stubEnv("RNIT_API_SECRET", "legacy-secret");
-    expect(readColfirmaEnv().apiKey).toBeUndefined();
+    expect(readColfirmaEnv()).toEqual({
+      apiUrl: undefined,
+      apiKey: undefined,
+    });
+  });
+
+  it("formats numeric score values and omits non-numeric unscored labels", () => {
+    const scored = normalizeColfirmaPreview("890903938", SAMPLE_FLAT_SNAPSHOT);
+    expect(formatScoreValue(scored?.score ?? null)).toBe("97/100");
+    expect(
+      formatScoreValue({
+        value: 0,
+        level: "initial",
+        badgeText: "0",
+        label: "Puntaje Colfirma 0 de 100",
+        title: "Puntaje Colfirma",
+        reasonsText: "",
+      }),
+    ).toBe("0/100");
+    expect(
+      formatScoreValue({
+        value: null,
+        level: null,
+        badgeText: "Atrasada",
+        label: "Puntaje Colfirma · Renovación atrasada",
+        title: "Puntaje Colfirma",
+        reasonsText: "Renovación atrasada",
+      }),
+    ).toBeNull();
+    expect(formatScoreValue(null)).toBeNull();
   });
 
   it("normalizes legacy nested preview payloads and generates referral URLs", () => {
@@ -204,6 +236,59 @@ describe("colfirmaClient", () => {
         }),
       );
     }
+  });
+
+  it("caches separately by endpoint/auth mode and does not cache bypassCache calls", async () => {
+    const bypassFetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ ...SAMPLE_FLAT_SNAPSHOT, nit: "860034313" }),
+          { status: 200 },
+        ),
+    );
+    await fetchCompanyCard("860034313", {
+      apiKey: "rnit-secret",
+      bypassCache: true,
+      fetchImpl: bypassFetch as unknown as typeof fetch,
+    });
+
+    const internalFetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ ...SAMPLE_FLAT_SNAPSHOT, nit: "860034313" }),
+          { status: 200 },
+        ),
+    );
+    const firstInternal = await fetchCompanyCard("860034313", {
+      apiKey: "rnit-secret",
+      fetchImpl: internalFetch as unknown as typeof fetch,
+    });
+    const secondInternal = await fetchCompanyCard("860034313", {
+      apiKey: "rnit-secret",
+      fetchImpl: internalFetch as unknown as typeof fetch,
+    });
+    expect(firstInternal.kind).toBe("found");
+    expect(secondInternal.kind).toBe("found");
+    expect(internalFetch).toHaveBeenCalledTimes(1);
+
+    const previewFetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            ...SAMPLE_PREVIEW,
+            summary: { ...SAMPLE_PREVIEW.summary, nit: "860034313" },
+          }),
+          { status: 200 },
+        ),
+    );
+    const previewRes = await fetchCompanyCard("860034313", {
+      fetchImpl: previewFetch as unknown as typeof fetch,
+    });
+    expect(previewRes.kind).toBe("found");
+    if (previewRes.kind === "found") {
+      expect(previewRes.data.status?.color).toBe("green");
+    }
+    expect(previewFetch).toHaveBeenCalledTimes(1);
   });
 
   it("handles 200, 404, and upstream failures cleanly", async () => {

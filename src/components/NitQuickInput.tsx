@@ -3,9 +3,9 @@ import { type SubmitEventHandler, useState } from "react";
 import { parseNitInput } from "../lib/nit";
 
 const EXAMPLES = [
-  { nit: "890903938", label: "Bancolombia", display: "890.903.938-8" },
-  { nit: "890900608", label: "Almacenes Éxito", display: "890.900.608-9" },
-  { nit: "860034313", label: "Davivienda", display: "860.034.313-7" },
+  { nit: "890903938", label: "Bancolombia" },
+  { nit: "890900608", label: "Almacenes Éxito" },
+  { nit: "860034313", label: "Davivienda" },
 ];
 
 export function NitQuickInput() {

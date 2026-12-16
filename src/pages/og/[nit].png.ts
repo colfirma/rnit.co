@@ -26,8 +26,9 @@ export const GET: APIRoute = async ({ params }) => {
   const result = await fetchCompanyCard(nit, { apiUrl, apiKey });
 
   if (result.kind !== "found") {
-    return new Response("Not found", {
-      status: result.kind === "not-found" ? 404 : 503,
+    const isNotFound = result.kind === "not-found";
+    return new Response(isNotFound ? "Not found" : "Service unavailable", {
+      status: isNotFound ? 404 : 503,
       headers: { "Cache-Control": CACHE_CONTROL_NO_STORE },
     });
   }

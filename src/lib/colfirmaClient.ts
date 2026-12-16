@@ -53,11 +53,25 @@ export interface FetchCompanyOptions {
   bypassCache?: boolean;
 }
 
+function nonEmptyEnv(value: unknown): string | undefined {
+  return typeof value === "string" ? value.trim() || undefined : undefined;
+}
+
 export function readColfirmaEnv() {
   const apiUrl =
-    process.env.COLFIRMA_API_URL ?? import.meta.env.COLFIRMA_API_URL;
-  const apiKey = process.env.RNIT_CO_API_KEY ?? import.meta.env.RNIT_CO_API_KEY;
+    nonEmptyEnv(process.env.COLFIRMA_API_URL) ??
+    nonEmptyEnv(import.meta.env.COLFIRMA_API_URL);
+  const apiKey =
+    nonEmptyEnv(process.env.RNIT_CO_API_KEY) ??
+    nonEmptyEnv(import.meta.env.RNIT_CO_API_KEY);
   return { apiUrl, apiKey };
+}
+
+export function formatScoreValue(
+  score: CompanyCardData["score"],
+): string | null {
+  if (!score || score.value === null) return null;
+  return `${score.value}/100`;
 }
 
 interface RawSummaryFields {
@@ -103,6 +117,7 @@ interface RawColfirmaPreview extends RawSummaryFields {
 
 const DEFAULT_API_URL = "https://colfirma.com";
 const CACHE_TTL_MS = 5 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 500;
 const REQUEST_TIMEOUT_MS = 5000;
 
 const memoryCache = new Map<
@@ -185,13 +200,6 @@ export async function fetchCompanyCard(
     return { kind: "not-found" };
   }
 
-  if (!options.bypassCache) {
-    const cached = memoryCache.get(nit);
-    if (cached && cached.expiresAt > Date.now()) {
-      return { kind: "found", data: cached.data };
-    }
-  }
-
   const baseUrl = (options.apiUrl?.trim() || DEFAULT_API_URL).replace(
     /\/+$/,
     "",
@@ -200,6 +208,13 @@ export async function fetchCompanyCard(
   const url = apiKey
     ? `${baseUrl}/api/internal/companies/${nit}?locale=es-CO`
     : `${baseUrl}/api/companies/${nit}/preview?locale=es-CO`;
+
+  if (!options.bypassCache) {
+    const cached = memoryCache.get(url);
+    if (cached && cached.expiresAt > Date.now()) {
+      return { kind: "found", data: cached.data };
+    }
+  }
   const headers: Record<string, string> = {
     Accept: "application/json",
     "User-Agent": "rnit.co/1.0",
@@ -229,10 +244,26 @@ export async function fetchCompanyCard(
       return { kind: "not-found" };
     }
 
-    memoryCache.set(nit, {
-      expiresAt: Date.now() + CACHE_TTL_MS,
-      data,
-    });
+    if (!options.bypassCache) {
+      const now = Date.now();
+      if (memoryCache.size >= MAX_CACHE_ENTRIES) {
+        for (const [key, entry] of memoryCache) {
+          if (entry.expiresAt <= now) {
+            memoryCache.delete(key);
+          }
+        }
+        if (memoryCache.size >= MAX_CACHE_ENTRIES) {
+          const oldestKey = memoryCache.keys().next().value;
+          if (oldestKey !== undefined) {
+            memoryCache.delete(oldestKey);
+          }
+        }
+      }
+      memoryCache.set(url, {
+        expiresAt: now + CACHE_TTL_MS,
+        data,
+      });
+    }
 
     return { kind: "found", data };
   } catch {

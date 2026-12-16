@@ -14,6 +14,7 @@ import { type ChangeEvent, type DragEvent, useRef, useState } from "react";
 import {
   buildColfirmaProfileUrl,
   type CompanyCardData,
+  formatScoreValue,
 } from "../lib/colfirmaClient";
 import { rutsToCsv, rutsToJson, rutsToTsv } from "../lib/exportRut";
 import {
@@ -36,7 +37,6 @@ interface RutRowItem {
 }
 
 type CompanyLookupState =
-  | { status: "idle" }
   | { status: "loading" }
   | { status: "found"; data: CompanyCardData }
   | { status: "not-found" }
@@ -164,6 +164,10 @@ export function RutReader() {
   const singleRut =
     ruts.length === 1 && viewMode === "card" ? ruts[0].data : null;
   const singleLookup = singleRut ? lookups[singleRut.nit] : undefined;
+  const singleScoreBadge =
+    singleLookup?.status === "found"
+      ? formatScoreValue(singleLookup.data.score)
+      : null;
 
   return (
     <div className="space-y-6">
@@ -454,10 +458,22 @@ export function RutReader() {
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <CheckCircle2
-                            className="h-4 w-4 text-emerald-700"
-                            aria-hidden="true"
-                          />
+                          {singleLookup.data.status?.color === "yellow" ||
+                          singleLookup.data.status?.color === "red" ? (
+                            <AlertTriangle
+                              className={`h-4 w-4 ${
+                                singleLookup.data.status.color === "red"
+                                  ? "text-red-700"
+                                  : "text-amber-700"
+                              }`}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <CheckCircle2
+                              className="h-4 w-4 text-emerald-700"
+                              aria-hidden="true"
+                            />
+                          )}
                           <span className="text-sm font-bold text-[#0e3064]">
                             {singleLookup.data.status?.label ??
                               "Empresa consultada"}
@@ -468,11 +484,9 @@ export function RutReader() {
                               {singleLookup.data.lastRenewalYear}
                             </span>
                           )}
-                          {singleLookup.data.score && (
+                          {singleScoreBadge && (
                             <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-[#1d4ed8] ring-1 ring-blue-200">
-                              Puntaje Colfirma{" "}
-                              {singleLookup.data.score.badgeText}
-                              /100
+                              Puntaje Colfirma {singleScoreBadge}
                             </span>
                           )}
                         </div>
