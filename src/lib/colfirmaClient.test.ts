@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildColfirmaProfileUrl,
   buildWhatsAppSummary,
   fetchCompanyCard,
   normalizeColfirmaPreview,
+  readColfirmaEnv,
 } from "./colfirmaClient";
 
 const SAMPLE_PREVIEW = {
@@ -30,7 +31,6 @@ const SAMPLE_PREVIEW = {
       reasonsText: "Renovó en 2026",
     },
   },
-  contact: { kind: "signin", teaser: ["3 correos", "5 teléfonos"] },
   signals: {
     secop2ContractCount: 227,
     isSecop2Provider: true,
@@ -75,6 +75,28 @@ const SAMPLE_FLAT_SNAPSHOT = {
 };
 
 describe("colfirmaClient", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("reads only canonical COLFIRMA_API_URL and RNIT_CO_API_KEY env vars", () => {
+    vi.stubEnv("COLFIRMA_API_URL", "https://staging.colfirma.com");
+    vi.stubEnv("RNIT_CO_API_KEY", "canonical-key");
+    vi.stubEnv("RNIT_API_SECRET", "legacy-secret");
+    vi.stubEnv("COLFIRMA_OG_URL", "https://colfirma.com/api/rnit-og");
+
+    const env = readColfirmaEnv();
+    expect(env).toEqual({
+      apiUrl: "https://staging.colfirma.com",
+      apiKey: "canonical-key",
+    });
+    expect("ogUrl" in env).toBe(false);
+
+    vi.unstubAllEnvs();
+    vi.stubEnv("RNIT_API_SECRET", "legacy-secret");
+    expect(readColfirmaEnv().apiKey).toBeUndefined();
+  });
+
   it("normalizes legacy nested preview payloads and generates referral URLs", () => {
     const data = normalizeColfirmaPreview("890903938", SAMPLE_PREVIEW);
     expect(data).not.toBeNull();
@@ -101,7 +123,6 @@ describe("colfirmaClient", () => {
       title: "Puntaje Colfirma",
       reasonsText: "Renovó en 2026",
     });
-    expect(scored?.contactTeaser).toEqual([]);
 
     const unscored = normalizeColfirmaPreview("890903938", {
       ...SAMPLE_FLAT_SNAPSHOT,
@@ -132,7 +153,7 @@ describe("colfirmaClient", () => {
   it("uses /api/internal/companies/[nit] with Bearer auth when apiKey is set", async () => {
     const mockFetch = vi.fn(
       async () =>
-        new Response(JSON.stringify(SAMPLE_PREVIEW), {
+        new Response(JSON.stringify(SAMPLE_FLAT_SNAPSHOT), {
           status: 200,
         }),
     );
@@ -142,6 +163,10 @@ describe("colfirmaClient", () => {
       fetchImpl: mockFetch as unknown as typeof fetch,
     });
     expect(res.kind).toBe("found");
+    if (res.kind === "found") {
+      expect(res.data.status?.color).toBe("yellow");
+      expect(res.data.score?.value).toBe(97);
+    }
     expect(mockFetch).toHaveBeenCalledWith(
       "https://colfirma.com/api/internal/companies/890903938?locale=es-CO",
       expect.objectContaining({
@@ -152,22 +177,33 @@ describe("colfirmaClient", () => {
     );
   });
 
-  it("falls back to /api/companies/[nit]/preview when apiKey is unset", async () => {
-    const mockFetch = vi.fn(
-      async () =>
-        new Response(JSON.stringify(SAMPLE_PREVIEW), {
-          status: 200,
+  it("falls back to /api/companies/[nit]/preview without auth when apiKey is unset or blank", async () => {
+    for (const apiKey of [undefined, "   "]) {
+      const mockFetch = vi.fn(
+        async () =>
+          new Response(JSON.stringify(SAMPLE_PREVIEW), {
+            status: 200,
+          }),
+      );
+      const res = await fetchCompanyCard("890903938", {
+        apiKey,
+        bypassCache: true,
+        fetchImpl: mockFetch as unknown as typeof fetch,
+      });
+      expect(res.kind).toBe("found");
+      if (res.kind === "found") {
+        expect(res.data.status?.color).toBe("green");
+        expect(res.data.score?.value).toBe(97);
+      }
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://colfirma.com/api/companies/890903938/preview?locale=es-CO",
+        expect.objectContaining({
+          headers: expect.not.objectContaining({
+            Authorization: expect.anything(),
+          }),
         }),
-    );
-    const res = await fetchCompanyCard("890903938", {
-      bypassCache: true,
-      fetchImpl: mockFetch as unknown as typeof fetch,
-    });
-    expect(res.kind).toBe("found");
-    expect(mockFetch).toHaveBeenCalledWith(
-      "https://colfirma.com/api/companies/890903938/preview?locale=es-CO",
-      expect.any(Object),
-    );
+      );
+    }
   });
 
   it("handles 200, 404, and upstream failures cleanly", async () => {

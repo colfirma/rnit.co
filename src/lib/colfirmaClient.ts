@@ -31,7 +31,6 @@ export interface CompanyCardData {
     title: string;
     reasonsText: string;
   } | null;
-  contactTeaser: string[];
   signals: {
     secop2ContractCount: number;
     isSecop2Provider: boolean;
@@ -57,13 +56,8 @@ export interface FetchCompanyOptions {
 export function readColfirmaEnv() {
   const apiUrl =
     process.env.COLFIRMA_API_URL ?? import.meta.env.COLFIRMA_API_URL;
-  const apiKey =
-    process.env.RNIT_CO_API_KEY ??
-    import.meta.env.RNIT_CO_API_KEY ??
-    process.env.RNIT_API_SECRET ??
-    import.meta.env.RNIT_API_SECRET;
-  const ogUrl = process.env.COLFIRMA_OG_URL ?? import.meta.env.COLFIRMA_OG_URL;
-  return { apiUrl, apiKey, ogUrl };
+  const apiKey = process.env.RNIT_CO_API_KEY ?? import.meta.env.RNIT_CO_API_KEY;
+  return { apiUrl, apiKey };
 }
 
 interface RawSummaryFields {
@@ -97,10 +91,6 @@ interface RawSummaryFields {
 
 interface RawColfirmaPreview extends RawSummaryFields {
   summary?: RawSummaryFields;
-  contact?: {
-    kind?: string;
-    teaser?: string[];
-  };
   signals?: {
     secop2ContractCount?: number;
     isSecop2Provider?: boolean;
@@ -176,7 +166,6 @@ export function normalizeColfirmaPreview(
           reasonsText: s.score.reasonsText ?? "",
         }
       : null,
-    contactTeaser: Array.isArray(raw.contact?.teaser) ? raw.contact.teaser : [],
     signals: {
       secop2ContractCount: raw.signals?.secop2ContractCount ?? 0,
       isSecop2Provider: Boolean(raw.signals?.isSecop2Provider),
@@ -203,7 +192,10 @@ export async function fetchCompanyCard(
     }
   }
 
-  const baseUrl = (options.apiUrl ?? DEFAULT_API_URL).replace(/\/+$/, "");
+  const baseUrl = (options.apiUrl?.trim() || DEFAULT_API_URL).replace(
+    /\/+$/,
+    "",
+  );
   const apiKey = options.apiKey?.trim();
   const url = apiKey
     ? `${baseUrl}/api/internal/companies/${nit}?locale=es-CO`

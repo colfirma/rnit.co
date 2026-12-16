@@ -50,6 +50,7 @@ Colombian B2B workflows run on WhatsApp and RUT PDFs:
 ```text
 src/
 ├── components/
+│   ├── BrandLogo.astro         # Brand mark + wordmark
 │   ├── CopyButton.tsx          # 1-click clipboard copy button
 │   ├── NitQuickInput.tsx       # rnit.co/<NIT> bar with live DV validation
 │   ├── RutReader.tsx           # Drag-and-drop RUT reader + batch Excel/CSV/JSON export
@@ -67,7 +68,9 @@ src/
     ├── index.astro             # Prerendered homepage (NIT bar + RUT reader)
     ├── [nit].astro             # SSR company card & local DV fallback (noindex, follow)
     ├── api/nit/[nit].ts        # Thin company status endpoint for legal-entity NITs
-    ├── og/[nit].png.ts         # Cached 1200×630 OpenGraph PNG route
+    ├── og/
+    │   ├── [nit].png.ts        # Cached 1200×630 company OpenGraph PNG route
+    │   └── home.png.ts         # Cached 1200×630 homepage OpenGraph PNG route
     └── robots.txt.ts
 ```
 
@@ -111,8 +114,7 @@ All environment variables are optional; defaults point to `https://colfirma.com`
 | Variable | Description |
 | --- | --- |
 | `COLFIRMA_API_URL` | Upstream base URL for company previews (defaults to `https://colfirma.com`) |
-| `RNIT_CO_API_KEY` | Bearer key for Colfirma's `/api/internal/companies/[nit]` endpoint (falls back to public preview when unset) |
-| `COLFIRMA_OG_URL` | Optional upstream PNG renderer URL if delegating `/og/<NIT>.png` outside Cloudflare's Worker bundle limit |
+| `RNIT_CO_API_KEY` | Bearer key for Colfirma's `/api/internal/companies/[nit]` endpoint (falls back to `/api/companies/[nit]/preview` when unset) |
 
 ---
 

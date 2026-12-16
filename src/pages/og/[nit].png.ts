@@ -21,25 +21,7 @@ export const GET: APIRoute = async ({ params }) => {
     });
   }
 
-  const { apiUrl, apiKey, ogUrl: proxyBaseUrl } = readColfirmaEnv();
-
-  if (proxyBaseUrl) {
-    const cleanBase = proxyBaseUrl.replace(/\/+$/, "");
-    const upstream = await fetch(`${cleanBase}/${nit}.png`, {
-      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined,
-      signal: AbortSignal.timeout(5000),
-    });
-    if (upstream.ok) {
-      const bytes = await upstream.arrayBuffer();
-      return new Response(bytes, {
-        status: 200,
-        headers: {
-          "Content-Type": "image/png",
-          "Cache-Control": CACHE_CONTROL_OG,
-        },
-      });
-    }
-  }
+  const { apiUrl, apiKey } = readColfirmaEnv();
 
   const result = await fetchCompanyCard(nit, { apiUrl, apiKey });
 
