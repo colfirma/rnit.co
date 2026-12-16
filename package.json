@@ -7,10 +7,10 @@
   "homepage": "https://rnit.co",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MauricioRobayo/rnit.co.git"
+    "url": "git+https://github.com/colfirma/rnit.co.git"
   },
   "bugs": {
-    "url": "https://github.com/MauricioRobayo/rnit.co/issues"
+    "url": "https://github.com/colfirma/rnit.co/issues"
   },
   "keywords": [
     "colombia",

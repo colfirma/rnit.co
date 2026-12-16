@@ -2,7 +2,7 @@
 
 **Instant Colombian NIT lookup (`rnit.co/<NIT>`) with rich WhatsApp preview cards, plus a 100% browser-only DIAN RUT PDF reader to Excel.**
 
-[![CI](https://github.com/MauricioRobayo/rnit.co/actions/workflows/ci.yml/badge.svg)](https://github.com/MauricioRobayo/rnit.co/actions/workflows/ci.yml)
+[![CI](https://github.com/colfirma/rnit.co/actions/workflows/ci.yml/badge.svg)](https://github.com/colfirma/rnit.co/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Built with Astro](https://img.shields.io/badge/Astro-7-bc52ee?logo=astro&logoColor=white)](https://astro.build)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
@@ -36,8 +36,8 @@ Colombian B2B workflows run on WhatsApp and RUT PDFs:
 - **Framework:** [Astro](https://astro.build) + `@astrojs/cloudflare` (static prerendered homepage + SSR dynamic routes on Cloudflare Workers with Static Assets)
 - **Interactive Islands:** React 19 + Tailwind CSS v4 + `lucide-react`
 - **Colombian Domain Packages:**
-  - [`nit-verifier`](https://github.com/MauricioRobayo/nit-verifier) — DIAN modulus-11 verification digit calculation
-  - [`ciiu-co`](https://github.com/MauricioRobayo/ciiu-co) — Colombian CIIU Rev. 4 A.C. code dictionary
+  - [`nit-verifier`](https://github.com/colfirma/nit-verifier) — DIAN modulus-11 verification digit calculation
+  - [`ciiu-co`](https://github.com/colfirma/ciiu-co) — Colombian CIIU Rev. 4 A.C. code dictionary
 - **In-Browser PDF Parsing:** `pdfjs-dist` with a self-hosted worker ([`public/pdf.worker.min.mjs`](public/pdf.worker.min.mjs), no external CDN)
 - **Dynamic OG Cards:** `satori/standalone` + `@resvg/resvg-wasm` + self-hosted `@fontsource/inter`
 - **Company Data:** Stateless read-only preview lookup powered by [colfirma.com](https://colfirma.com)
@@ -78,7 +78,7 @@ src/
 **Prerequisites:** Node.js 22+ and pnpm.
 
 ```bash
-git clone https://github.com/MauricioRobayo/rnit.co.git
+git clone https://github.com/colfirma/rnit.co.git
 cd rnit.co
 pnpm install
 pnpm dev
@@ -124,4 +124,4 @@ Contributions—especially anonymized coordinate fixtures for edge-case DIAN For
 
 ## License
 
-[MIT](LICENSE) © [Mauricio Robayo](https://github.com/MauricioRobayo) · Business information powered by [colfirma.com](https://colfirma.com).
+[MIT](LICENSE) © [Colfirma](https://colfirma.com) / [Mauricio Robayo](https://github.com/MauricioRobayo) · Business information powered by [colfirma.com](https://colfirma.com).

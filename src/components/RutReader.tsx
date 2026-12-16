@@ -233,7 +233,7 @@ export function RutReader() {
               100% en tu navegador · Tu archivo nunca sale de tu dispositivo ·
             </span>
             <a
-              href="https://github.com/MauricioRobayo/rnit.co/blob/main/src/lib/rutParser.ts"
+              href="https://github.com/colfirma/rnit.co/blob/main/src/lib/rutParser.ts"
               target="_blank"
               rel="noopener"
               className="font-semibold underline hover:text-emerald-950"
