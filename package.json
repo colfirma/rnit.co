@@ -26,6 +26,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "deploy": "astro build && cf deploy --prebuilt && cf workers triggers deploy --prebuilt",
     "preview": "astro preview",
     "test": "vitest run",
     "typecheck": "astro check",
