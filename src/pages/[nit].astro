@@ -264,7 +264,7 @@ function statusPillClasses(color: "green" | "yellow" | "red" | "gray") {
 
           <div class="mt-7 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <a
-              href={buildColfirmaProfileUrl(company.profilePath, "nit-card")}
+              href={buildColfirmaProfileUrl(company.profilePath)}
               target="_blank"
               rel="noopener"
               class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d4ed8] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 transition-colors"
@@ -274,7 +274,7 @@ function statusPillClasses(color: "green" | "yellow" | "red" | "gray") {
             </a>
 
             <a
-              href={buildColfirmaTaxCalendarUrl(company.nit, "nit-card")}
+              href={buildColfirmaTaxCalendarUrl(company.nit)}
               target="_blank"
               rel="noopener"
               class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-[#0e3064] hover:bg-slate-50 transition-colors"
@@ -328,7 +328,7 @@ function statusPillClasses(color: "green" | "yellow" | "red" | "gray") {
           </p>
           <div class="mt-5 flex flex-wrap gap-3">
             <a
-              href={`https://colfirma.com/empresas?q=${parsed.digits}&utm_source=rnit&utm_medium=referral&utm_campaign=not-found`}
+              href={`https://colfirma.com/empresas?q=${parsed.digits}`}
               target="_blank"
               rel="noopener"
               class="inline-flex items-center gap-2 rounded-xl bg-[#1d4ed8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"

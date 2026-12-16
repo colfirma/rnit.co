@@ -227,29 +227,16 @@ export async function fetchCompanyCard(
   }
 }
 
-export function buildColfirmaProfileUrl(
-  profilePath: string,
-  campaign = "nit-card",
-): string {
+export function buildColfirmaProfileUrl(profilePath: string): string {
   const cleanPath = profilePath.startsWith("/")
     ? profilePath
     : `/${profilePath}`;
-  const url = new URL(`https://colfirma.com${cleanPath}`);
-  url.searchParams.set("utm_source", "rnit");
-  url.searchParams.set("utm_medium", "referral");
-  url.searchParams.set("utm_campaign", campaign);
-  return url.toString();
+  return `https://colfirma.com${cleanPath}`;
 }
 
-export function buildColfirmaTaxCalendarUrl(
-  nit: string,
-  campaign = "nit-card",
-): string {
+export function buildColfirmaTaxCalendarUrl(nit: string): string {
   const url = new URL("https://colfirma.com/calendario-tributario");
   url.searchParams.set("nit", nit);
-  url.searchParams.set("utm_source", "rnit");
-  url.searchParams.set("utm_medium", "referral");
-  url.searchParams.set("utm_campaign", campaign);
   return url.toString();
 }
 

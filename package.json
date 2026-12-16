@@ -1,6 +1,26 @@
 {
   "name": "rnit-co",
   "version": "0.1.0",
+  "description": "Fast Colombian NIT lookup (rnit.co/<NIT>) with WhatsApp preview cards and a 100% browser-only DIAN RUT PDF to Excel reader",
+  "license": "MIT",
+  "author": "Mauricio Robayo",
+  "homepage": "https://rnit.co",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MauricioRobayo/rnit.co.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MauricioRobayo/rnit.co/issues"
+  },
+  "keywords": [
+    "colombia",
+    "nit",
+    "rut",
+    "dian",
+    "pdf",
+    "astro",
+    "cloudflare-workers"
+  ],
   "private": true,
   "type": "module",
   "scripts": {

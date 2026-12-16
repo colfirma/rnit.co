@@ -47,8 +47,8 @@ describe("colfirmaClient", () => {
     expect(data).not.toBeNull();
     expect(data?.name).toBe("BANCOLOMBIA S.A.");
     expect(data?.score?.badgeText).toBe("97");
-    expect(buildColfirmaProfileUrl(data?.profilePath ?? "", "rut")).toBe(
-      "https://colfirma.com/empresa/bancolombia-890903938?utm_source=rnit&utm_medium=referral&utm_campaign=rut",
+    expect(buildColfirmaProfileUrl(data?.profilePath ?? "")).toBe(
+      "https://colfirma.com/empresa/bancolombia-890903938",
     );
   });
 

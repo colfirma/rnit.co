@@ -1,0 +1,13 @@
+# Security & Privacy Policy
+
+## Privacy Architecture
+
+`rnit.co` is intentionally designed to minimize data exposure:
+
+1. **Client-side PDF parsing:** Uploaded RUT PDFs are parsed exclusively in the user's browser using `pdfjs-dist`. PDF bytes are never transmitted to any server.
+2. **No natural-person lookups:** Only 9-digit company NITs starting with `8` or `9` trigger an upstream company preview request. Cédulas and natural-person identifiers remain local.
+3. **Stateless server:** `rnit.co` maintains no user database, cookies, or session storage.
+
+## Reporting a Vulnerability
+
+If you discover a security or privacy issue (for example, a path that could inadvertently leak client-side RUT fields or natural-person identifiers to the server), please do not open a public issue first. Report it privately via GitHub Security Advisories or contact the maintainer through [colfirma.com/contacto](https://colfirma.com/contacto).

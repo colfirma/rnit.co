@@ -227,11 +227,19 @@ export function RutReader() {
             </button>
           </div>
 
-          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
+          <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
-              100% en tu navegador · Tu archivo nunca sale de tu dispositivo
+              100% en tu navegador · Tu archivo nunca sale de tu dispositivo ·
             </span>
+            <a
+              href="https://github.com/MauricioRobayo/rnit.co/blob/main/src/lib/rutParser.ts"
+              target="_blank"
+              rel="noopener"
+              className="font-semibold underline hover:text-emerald-950"
+            >
+              Código abierto en GitHub ↗
+            </a>
           </p>
         </div>
       </section>
@@ -491,7 +499,6 @@ export function RutReader() {
                         <a
                           href={buildColfirmaProfileUrl(
                             singleLookup.data.profilePath,
-                            "rut-reader",
                           )}
                           target="_blank"
                           rel="noopener"
