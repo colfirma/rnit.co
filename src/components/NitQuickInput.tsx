@@ -24,7 +24,7 @@ export function NitQuickInput() {
         <label htmlFor="nit-quick-input" className="sr-only">
           Escribe un NIT o número de identificación
         </label>
-        <div className="flex flex-col gap-2 rounded-2xl border border-slate-300 bg-white p-2 shadow-sm transition-shadow focus-within:border-[#1d4ed8] focus-within:ring-4 focus-within:ring-blue-100 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 rounded-2xl border border-slate-300 bg-white p-2 shadow-md shadow-blue-900/5 transition-all hover:border-slate-400/80 focus-within:border-[#1d4ed8] focus-within:ring-4 focus-within:ring-blue-100 sm:flex-row sm:items-center">
           <div className="flex flex-1 items-center gap-1.5 pl-3">
             <span className="select-none font-mono text-base font-semibold text-slate-400 sm:text-lg">
               rnit.co/
@@ -88,7 +88,7 @@ export function NitQuickInput() {
               <a
                 key={example.nit}
                 href={`/${example.nit}`}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-medium text-slate-700 hover:border-blue-300 hover:text-[#1d4ed8] transition-colors"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-medium text-slate-700 hover:-translate-y-0.5 hover:border-blue-300 hover:text-[#1d4ed8] transition-all"
               >
                 <span className="font-mono tabular-nums">{example.nit}</span>
                 <span className="text-slate-400">· {example.label}</span>

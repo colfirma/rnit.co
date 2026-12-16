@@ -1,7 +1,12 @@
 ---
+import "@fontsource/bricolage-grotesque/600.css";
+import "@fontsource/bricolage-grotesque/700.css";
+import "@fontsource/bricolage-grotesque/800.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
+import { ArrowUpRight, Lock } from "lucide-react";
+import BrandLogo from "../components/BrandLogo.astro";
 import "../styles/global.css";
 
 interface Props {
@@ -64,11 +69,8 @@ const {
   <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
     <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
       <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-        <a href="/" class="flex items-center gap-2 font-bold tracking-tight text-[#0e3064]">
-          <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#0e3064] text-xs font-bold text-white">
-            NIT
-          </span>
-          <span class="text-lg">rnit.co</span>
+        <a href="/" class="group inline-flex items-center">
+          <BrandLogo />
         </a>
 
         <nav class="flex items-center gap-5 text-sm font-medium text-slate-600">
@@ -102,29 +104,90 @@ const {
       <slot />
     </main>
 
-    <footer class="border-t border-slate-200 bg-white py-8 text-sm text-slate-500">
-      <div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>
-          <strong class="font-semibold text-[#0e3064]">rnit.co</strong> · Lectura local de RUT y verificación rápida de NIT en Colombia.
-        </p>
-        <div class="flex flex-wrap items-center gap-4">
-          <span>Tus archivos PDF nunca salen de tu navegador.</span>
-          <a
-            href="https://github.com/colfirma/rnit.co"
-            target="_blank"
-            rel="noopener"
-            class="font-medium text-slate-600 hover:text-[#0e3064] hover:underline"
-          >
-            Código abierto (MIT) ↗
-          </a>
-          <a
-            href="https://colfirma.com"
-            target="_blank"
-            rel="noopener"
-            class="font-medium text-[#1d4ed8] hover:underline"
-          >
-            colfirma.com ↗
-          </a>
+    <footer class="border-t border-slate-200/80 bg-white pt-12 pb-8 text-sm text-slate-600">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="grid gap-8 md:grid-cols-12">
+          <div class="md:col-span-5">
+            <a href="/" class="group inline-flex items-center">
+              <BrandLogo size="sm" />
+            </a>
+            <p class="mt-3 max-w-xs leading-relaxed text-slate-500">
+              Verificación rápida de NIT y lector local de RUT en Colombia.
+            </p>
+            <div class="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-800">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>Tus PDFs nunca salen de tu navegador</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Herramientas
+            </h2>
+            <ul class="mt-3 space-y-2.5">
+              <li>
+                <a
+                  href="/#consultar"
+                  class="text-slate-600 transition-colors hover:text-[#0e3064]"
+                >
+                  Consultar NIT
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/#lector-rut"
+                  class="text-slate-600 transition-colors hover:text-[#0e3064]"
+                >
+                  Leer RUT PDF
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-4">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Proyecto
+            </h2>
+            <ul class="mt-3 space-y-2.5">
+              <li>
+                <a
+                  href="https://github.com/colfirma/rnit.co"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-[#0e3064]"
+                >
+                  <span>Código abierto (MIT) en GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://colfirma.com"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex items-center gap-1 font-medium text-[#1d4ed8] transition-colors hover:text-blue-800"
+                >
+                  <span>Colfirma — Inteligencia empresarial</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-10 flex flex-col gap-2 border-t border-slate-100 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>Hecho en Colombia · Código abierto bajo licencia MIT</p>
+          <p>
+            Impulsado por{" "}
+            <a
+              href="https://colfirma.com"
+              target="_blank"
+              rel="noopener"
+              class="font-medium text-slate-600 transition-colors hover:text-[#1d4ed8]"
+            >
+              colfirma.com ↗
+            </a>
+          </p>
         </div>
       </div>
     </footer>

@@ -1,0 +1,51 @@
+---
+interface Props {
+  size?: "sm" | "md";
+}
+
+const { size = "md" } = Astro.props;
+
+const isSmall = size === "sm";
+const boxClasses = isSmall ? "h-7 w-7 rounded-lg" : "h-8 w-8 rounded-xl";
+const iconClasses = isSmall ? "h-7 w-7" : "h-8 w-8";
+const textClasses = isSmall ? "text-base" : "text-xl";
+---
+
+<span class="inline-flex items-center gap-2.5 select-none">
+  <span
+    class:list={[
+      "inline-flex shrink-0 items-center justify-center bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] shadow-sm shadow-blue-600/25 -rotate-3 transition-transform duration-200 group-hover:rotate-3 group-hover:scale-105",
+      boxClasses,
+    ]}
+    aria-hidden="true"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 32 32"
+      class={iconClasses}
+      fill="none"
+    >
+      <path
+        d="M10 12v10M10 15.8C10.4 13.1 12.3 12 15.2 12"
+        stroke="#ffffff"
+        stroke-width="3.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M22.5 9.5L17.5 22.5"
+        stroke="#fbbf24"
+        stroke-width="3.4"
+        stroke-linecap="round"
+      />
+    </svg>
+  </span>
+  <span
+    class:list={[
+      "font-display font-extrabold tracking-tight leading-none",
+      textClasses,
+    ]}
+  >
+    <span class="text-[#0e3064]">rnit</span><span class="text-[#2563eb]">.co</span>
+  </span>
+</span>
