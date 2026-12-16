@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import {
   CACHE_CONTROL_NO_STORE,
   fetchCompanyCard,
+  readColfirmaEnv,
 } from "../../lib/colfirmaClient";
 import { isCompanyNit } from "../../lib/nit";
 import { renderCompanyOgPng } from "../../lib/ogCard";
@@ -20,14 +21,12 @@ export const GET: APIRoute = async ({ params }) => {
     });
   }
 
-  const proxyBaseUrl =
-    process.env.COLFIRMA_OG_URL ?? import.meta.env.COLFIRMA_OG_URL;
-  const secret = process.env.RNIT_API_SECRET ?? import.meta.env.RNIT_API_SECRET;
+  const { apiUrl, apiKey, ogUrl: proxyBaseUrl } = readColfirmaEnv();
 
   if (proxyBaseUrl) {
     const cleanBase = proxyBaseUrl.replace(/\/+$/, "");
     const upstream = await fetch(`${cleanBase}/${nit}.png`, {
-      headers: secret ? { "X-Rnit-Key": secret } : undefined,
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : undefined,
       signal: AbortSignal.timeout(5000),
     });
     if (upstream.ok) {
@@ -42,9 +41,7 @@ export const GET: APIRoute = async ({ params }) => {
     }
   }
 
-  const apiUrl =
-    process.env.COLFIRMA_API_URL ?? import.meta.env.COLFIRMA_API_URL;
-  const result = await fetchCompanyCard(nit, { apiUrl, secret });
+  const result = await fetchCompanyCard(nit, { apiUrl, apiKey });
 
   if (result.kind !== "found") {
     return new Response("Not found", {

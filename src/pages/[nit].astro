@@ -19,6 +19,7 @@ import {
   CACHE_CONTROL_NO_STORE,
   CACHE_CONTROL_PUBLIC_FOUND,
   fetchCompanyCard,
+  readColfirmaEnv,
 } from "../lib/colfirmaClient";
 import { parseNitInput } from "../lib/nit";
 
@@ -39,11 +40,10 @@ const origin = Astro.url.origin;
 const rnitUrl = `${origin}/${parsed.digits}`;
 const ogImageUrl = `${origin}/og/${parsed.digits}.png`;
 
-const apiUrl = process.env.COLFIRMA_API_URL ?? import.meta.env.COLFIRMA_API_URL;
-const secret = process.env.RNIT_API_SECRET ?? import.meta.env.RNIT_API_SECRET;
+const { apiUrl, apiKey } = readColfirmaEnv();
 
 const result = parsed.isCompany
-  ? await fetchCompanyCard(parsed.digits, { apiUrl, secret })
+  ? await fetchCompanyCard(parsed.digits, { apiUrl, apiKey })
   : null;
 
 const company = result?.kind === "found" ? result.data : null;

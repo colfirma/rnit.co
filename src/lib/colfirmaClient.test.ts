@@ -62,6 +62,47 @@ describe("colfirmaClient", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  it("uses /api/siblings/companies/[nit] with Bearer auth when apiKey is set", async () => {
+    const mockFetch = vi.fn(
+      async () =>
+        new Response(JSON.stringify(SAMPLE_PREVIEW), {
+          status: 200,
+        }),
+    );
+    const res = await fetchCompanyCard("890903938", {
+      apiKey: "rnit-secret",
+      bypassCache: true,
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+    expect(res.kind).toBe("found");
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://colfirma.com/api/siblings/companies/890903938?locale=es-CO",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: "Bearer rnit-secret",
+        }),
+      }),
+    );
+  });
+
+  it("falls back to /api/companies/[nit]/preview when apiKey is unset", async () => {
+    const mockFetch = vi.fn(
+      async () =>
+        new Response(JSON.stringify(SAMPLE_PREVIEW), {
+          status: 200,
+        }),
+    );
+    const res = await fetchCompanyCard("890903938", {
+      bypassCache: true,
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+    expect(res.kind).toBe("found");
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://colfirma.com/api/companies/890903938/preview?locale=es-CO",
+      expect.any(Object),
+    );
+  });
+
   it("handles 200, 404, and upstream failures cleanly", async () => {
     const foundRes = await fetchCompanyCard("890903938", {
       bypassCache: true,

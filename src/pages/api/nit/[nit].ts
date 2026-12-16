@@ -3,6 +3,7 @@ import {
   CACHE_CONTROL_NO_STORE,
   CACHE_CONTROL_PUBLIC_FOUND,
   fetchCompanyCard,
+  readColfirmaEnv,
 } from "../../../lib/colfirmaClient";
 import { isCompanyNit } from "../../../lib/nit";
 
@@ -24,11 +25,9 @@ export const GET: APIRoute = async ({ params }) => {
     );
   }
 
-  const apiUrl =
-    process.env.COLFIRMA_API_URL ?? import.meta.env.COLFIRMA_API_URL;
-  const secret = process.env.RNIT_API_SECRET ?? import.meta.env.RNIT_API_SECRET;
+  const { apiUrl, apiKey } = readColfirmaEnv();
 
-  const result = await fetchCompanyCard(nit, { apiUrl, secret });
+  const result = await fetchCompanyCard(nit, { apiUrl, apiKey });
 
   if (result.kind === "found") {
     return new Response(JSON.stringify(result.data), {

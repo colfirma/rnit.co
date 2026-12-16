@@ -111,8 +111,8 @@ All environment variables are optional; defaults point to `https://colfirma.com`
 | Variable | Description |
 | --- | --- |
 | `COLFIRMA_API_URL` | Upstream base URL for company previews (defaults to `https://colfirma.com`) |
-| `RNIT_API_SECRET` | Optional `X-Rnit-Key` header sent to upstream endpoints |
-| `COLFIRMA_OG_URL` | Optional upstream PNG renderer URL if delegating `/og/<NIT>.png` outside Cloudflare Free's 1 MB Worker bundle limit |
+| `RNIT_CO_API_KEY` | Bearer key for Colfirma's `/api/siblings/companies/[nit]` endpoint (falls back to public preview when unset) |
+| `COLFIRMA_OG_URL` | Optional upstream PNG renderer URL if delegating `/og/<NIT>.png` outside Cloudflare's Worker bundle limit |
 
 ---
 

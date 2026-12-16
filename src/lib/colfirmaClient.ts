@@ -49,9 +49,21 @@ export type FetchCompanyResult =
 
 export interface FetchCompanyOptions {
   apiUrl?: string;
-  secret?: string;
+  apiKey?: string;
   fetchImpl?: typeof fetch;
   bypassCache?: boolean;
+}
+
+export function readColfirmaEnv() {
+  const apiUrl =
+    process.env.COLFIRMA_API_URL ?? import.meta.env.COLFIRMA_API_URL;
+  const apiKey =
+    process.env.RNIT_CO_API_KEY ??
+    import.meta.env.RNIT_CO_API_KEY ??
+    process.env.RNIT_API_SECRET ??
+    import.meta.env.RNIT_API_SECRET;
+  const ogUrl = process.env.COLFIRMA_OG_URL ?? import.meta.env.COLFIRMA_OG_URL;
+  return { apiUrl, apiKey, ogUrl };
 }
 
 interface RawColfirmaPreview {
@@ -186,13 +198,16 @@ export async function fetchCompanyCard(
   }
 
   const baseUrl = (options.apiUrl ?? DEFAULT_API_URL).replace(/\/+$/, "");
-  const url = `${baseUrl}/api/companies/${nit}/preview?locale=es-CO`;
+  const apiKey = options.apiKey?.trim();
+  const url = apiKey
+    ? `${baseUrl}/api/siblings/companies/${nit}?locale=es-CO`
+    : `${baseUrl}/api/companies/${nit}/preview?locale=es-CO`;
   const headers: Record<string, string> = {
     Accept: "application/json",
     "User-Agent": "rnit.co/1.0",
   };
-  if (options.secret) {
-    headers["X-Rnit-Key"] = options.secret;
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
   }
 
   const fetchFn = options.fetchImpl ?? fetch;
