@@ -200,7 +200,7 @@ export async function fetchCompanyCard(
   const baseUrl = (options.apiUrl ?? DEFAULT_API_URL).replace(/\/+$/, "");
   const apiKey = options.apiKey?.trim();
   const url = apiKey
-    ? `${baseUrl}/api/siblings/companies/${nit}?locale=es-CO`
+    ? `${baseUrl}/api/internal/companies/${nit}?locale=es-CO`
     : `${baseUrl}/api/companies/${nit}/preview?locale=es-CO`;
   const headers: Record<string, string> = {
     Accept: "application/json",

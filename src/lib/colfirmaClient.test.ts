@@ -62,7 +62,7 @@ describe("colfirmaClient", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it("uses /api/siblings/companies/[nit] with Bearer auth when apiKey is set", async () => {
+  it("uses /api/internal/companies/[nit] with Bearer auth when apiKey is set", async () => {
     const mockFetch = vi.fn(
       async () =>
         new Response(JSON.stringify(SAMPLE_PREVIEW), {
@@ -76,7 +76,7 @@ describe("colfirmaClient", () => {
     });
     expect(res.kind).toBe("found");
     expect(mockFetch).toHaveBeenCalledWith(
-      "https://colfirma.com/api/siblings/companies/890903938?locale=es-CO",
+      "https://colfirma.com/api/internal/companies/890903938?locale=es-CO",
       expect.objectContaining({
         headers: expect.objectContaining({
           Authorization: "Bearer rnit-secret",
