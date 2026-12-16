@@ -1,12 +1,7 @@
 import type { APIRoute } from "astro";
 
 export const GET: APIRoute = () => {
-  const body = [
-    "User-agent: *",
-    "Allow: /",
-    "Disallow: /api/",
-    "Disallow: /og/",
-  ].join("\n");
+  const body = ["User-agent: *", "Allow: /", "Disallow: /api/"].join("\n");
   return new Response(`${body}\n`, {
     status: 200,
     headers: {

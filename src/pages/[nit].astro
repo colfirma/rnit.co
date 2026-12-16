@@ -48,6 +48,8 @@ const result = parsed.isCompany
 
 const company = result?.kind === "found" ? result.data : null;
 
+Astro.response.headers.set("Content-Type", "text/html; charset=utf-8");
+
 if (result?.kind === "found") {
   Astro.response.headers.set("Cache-Control", CACHE_CONTROL_PUBLIC_FOUND);
 } else {
@@ -76,6 +78,15 @@ const pageDescription = company
       .join(" · ")
   : `Consulta del número ${parsed.formatted} en rnit.co.`;
 
+function conciseTitleName(name: string, maxLength = 56): string {
+  if (name.length <= maxLength) return name;
+  return `${name.slice(0, maxLength - 1).trimEnd()}…`;
+}
+
+const ogTitle = company
+  ? `${conciseTitleName(company.name)} · NIT ${company.formattedNit}`
+  : pageTitle;
+
 function statusPillClasses(color: "green" | "yellow" | "red" | "gray") {
   switch (color) {
     case "green":
@@ -95,7 +106,7 @@ function statusPillClasses(color: "green" | "yellow" | "red" | "gray") {
   description={pageDescription}
   canonical={rnitUrl}
   robots="noindex, follow"
-  ogTitle={company ? `${company.name} (${company.formattedNit})` : pageTitle}
+  ogTitle={ogTitle}
   ogDescription={pageDescription}
   ogImage={company ? ogImageUrl : undefined}
   ogImageAlt={company ? `Ficha rápida de ${company.name}` : undefined}

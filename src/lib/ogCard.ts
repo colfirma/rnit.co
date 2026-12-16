@@ -336,6 +336,174 @@ export async function renderCompanyOgPng(
     },
   };
 
+  return renderSatoriPng(tree);
+}
+
+export async function renderHomeOgPng(): Promise<Uint8Array> {
+  await ensureWasm();
+
+  // biome-ignore lint/suspicious/noExplicitAny: Satori virtual DOM accepts plain element trees without React runtime on the server
+  const tree: any = {
+    type: "div",
+    props: {
+      style: {
+        width: "1200px",
+        height: "630px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        backgroundColor: "#f8fafc",
+        fontFamily: "Inter",
+        color: "#0e3064",
+      },
+      children: [
+        {
+          type: "div",
+          props: {
+            style: {
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              backgroundColor: "#0e3064",
+              color: "#ffffff",
+              padding: "28px 56px",
+            },
+            children: [
+              {
+                type: "div",
+                props: {
+                  style: {
+                    display: "flex",
+                    alignItems: "center",
+                    fontSize: "36px",
+                    fontWeight: 700,
+                    letterSpacing: "-0.02em",
+                  },
+                  children: "rnit.co",
+                },
+              },
+              {
+                type: "div",
+                props: {
+                  style: {
+                    display: "flex",
+                    fontSize: "22px",
+                    color: "#cbd5e1",
+                  },
+                  children: "Colombia · NIT & RUT",
+                },
+              },
+            ],
+          },
+        },
+        {
+          type: "div",
+          props: {
+            style: {
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              padding: "44px 56px",
+              flex: 1,
+              gap: "24px",
+            },
+            children: [
+              {
+                type: "div",
+                props: {
+                  style: {
+                    display: "flex",
+                    alignItems: "center",
+                  },
+                  children: [
+                    {
+                      type: "div",
+                      props: {
+                        style: {
+                          display: "flex",
+                          alignItems: "center",
+                          backgroundColor: "#dcfce7",
+                          color: "#166534",
+                          border: "2px solid #86efac",
+                          borderRadius: "999px",
+                          padding: "8px 22px",
+                          fontSize: "22px",
+                          fontWeight: 700,
+                        },
+                        children: "100% en tu navegador · Código abierto",
+                      },
+                    },
+                  ],
+                },
+              },
+              {
+                type: "div",
+                props: {
+                  style: {
+                    display: "flex",
+                    fontSize: "52px",
+                    fontWeight: 700,
+                    lineHeight: 1.15,
+                    color: "#0e3064",
+                  },
+                  children: "Consulta cualquier NIT y pasa tu RUT PDF a Excel",
+                },
+              },
+              {
+                type: "div",
+                props: {
+                  style: {
+                    display: "flex",
+                    fontSize: "26px",
+                    color: "#475569",
+                  },
+                  children:
+                    "Verifica empresas con rnit.co/<NIT> o extrae RUTs sin subir archivos a ningún servidor.",
+                },
+              },
+            ],
+          },
+        },
+        {
+          type: "div",
+          props: {
+            style: {
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              borderTop: "2px solid #e2e8f0",
+              backgroundColor: "#ffffff",
+              padding: "22px 56px",
+              fontSize: "21px",
+              color: "#475569",
+            },
+            children: [
+              {
+                type: "div",
+                props: {
+                  style: { display: "flex", fontWeight: 700, color: "#1d4ed8" },
+                  children: "rnit.co",
+                },
+              },
+              {
+                type: "div",
+                props: {
+                  style: { display: "flex" },
+                  children: "Información empresarial por Colfirma",
+                },
+              },
+            ],
+          },
+        },
+      ],
+    },
+  };
+
+  return renderSatoriPng(tree);
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: Satori virtual DOM accepts plain element trees without React runtime on the server
+async function renderSatoriPng(tree: any): Promise<Uint8Array> {
   const svg = await satori(tree, {
     width: 1200,
     height: 630,
