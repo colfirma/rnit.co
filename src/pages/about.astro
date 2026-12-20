@@ -1,0 +1,165 @@
+---
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Code2,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+export const prerender = false;
+
+const aboutJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: "Acerca de rnit.co",
+  url: "https://rnit.co/about",
+  inLanguage: "es-CO",
+  description:
+    "Conoce cómo funciona rnit.co, una herramienta gratuita y de código abierto (MIT) creada por Colfirma para consultar NITs colombianos y leer RUT PDF localmente.",
+  mainEntity: {
+    "@type": "Organization",
+    name: "Colfirma",
+    legalName: "Colfirma S.A.S.",
+    taxID: "902.130.101-5",
+    url: "https://colfirma.com",
+    email: "hola@colfirma.com",
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "hola@colfirma.com",
+        url: "https://colfirma.com/contacto",
+        availableLanguage: ["es-CO", "es"],
+      },
+      {
+        "@type": "ContactPoint",
+        contactType: "technical support",
+        email: "soporte@colfirma.com",
+        url: "https://colfirma.com/contacto",
+        availableLanguage: ["es-CO", "es"],
+      },
+    ],
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Bogotá D.C.",
+      addressCountry: "CO",
+    },
+    sameAs: [
+      "https://github.com/colfirma/rnit.co",
+      "https://github.com/colfirma",
+      "https://www.linkedin.com/company/colfirma-sas/",
+      "https://rnit.co",
+    ],
+  },
+};
+---
+
+<BaseLayout
+  title="Acerca de rnit.co — Verificación de NIT y lector local de RUT"
+  description="Conoce cómo funciona rnit.co, una herramienta gratuita y de código abierto (MIT) creada por Colfirma para consultar NITs colombianos y leer RUT PDF localmente."
+  canonical="https://rnit.co/about"
+  ogImage="https://rnit.co/og/home.png"
+  ogImageAlt="Acerca de rnit.co"
+  jsonLd={aboutJsonLd}
+>
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <a
+        href="/"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-[#0e3064]"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <span>Volver al inicio</span>
+      </a>
+
+      <article class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+        <h1 class="font-display text-3xl font-extrabold tracking-tight text-[#0e3064] sm:text-4xl">
+          Acerca de rnit.co
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-slate-600">
+          <strong>rnit.co</strong> es una herramienta web gratuita, sin registro y de código abierto bajo licencia MIT creada en Colombia por{" "}
+          <a
+            href="https://colfirma.com"
+            target="_blank"
+            rel="noopener"
+            class="font-semibold text-[#1d4ed8] hover:underline"
+          >
+            Colfirma
+          </a>
+          . Nace para resolver dos tareas frecuentes en contabilidad, compras y ventas B2B: verificar un NIT colombiano en segundos y extraer la información de archivos RUT en PDF (Formulario 001 de la DIAN) sin exponer documentos sensibles.
+        </p>
+
+        <h2 class="mt-8 flex items-center gap-2 font-display text-xl font-bold text-[#0e3064]">
+          <Sparkles className="h-5 w-5 text-[#1d4ed8]" aria-hidden="true" />
+          <span>Qué resuelve rnit.co</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600">
+          En el día a día empresarial colombiano, las validaciones de proveedores y clientes ocurren por WhatsApp y correo electrónico. Con{" "}
+          <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-[#0e3064]">
+            rnit.co/&lt;NIT&gt;
+          </code>{" "}
+          cualquier persona puede compartir un enlace corto con vista previa enriquecida que muestra razón social, estado de matrícula, ciudad, renovación y actividad CIIU. Además, el lector integrado permite procesar uno o decenas de PDFs del RUT al mismo tiempo y copiar los resultados directamente a Excel, Google Sheets, CSV o JSON.
+        </p>
+
+        <h2 class="mt-8 flex items-center gap-2 font-display text-xl font-bold text-[#0e3064]">
+          <Code2 className="h-5 w-5 text-[#1d4ed8]" aria-hidden="true" />
+          <span>Arquitectura abierta y verificable</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600">
+          Todo el código fuente está disponible en GitHub para que cualquier equipo técnico o contable pueda auditarlo y contribuir mejoras:
+        </p>
+        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
+          <li>
+            <strong>Astro, React y Tailwind CSS</strong> desplegados en Cloudflare Workers con respuesta rápida desde el borde.
+          </li>
+          <li>
+            <strong>nit-verifier</strong> para el cálculo exacto del dígito de verificación módulo 11 según la regla de la DIAN.
+          </li>
+          <li>
+            <strong>ciiu-co</strong> para traducir códigos de actividad económica CIIU Rev. 4 A.C. a descripciones legibles.
+          </li>
+          <li>
+            <strong>pdfjs-dist</strong> con worker autohospedado para analizar el Formulario 001 directamente en el navegador, sin subir PDFs a servidores externos.
+          </li>
+          <li>
+            <strong>satori y @resvg/resvg-wasm</strong> para generar tarjetas OpenGraph de 1200×630 píxeles pensadas para WhatsApp.
+          </li>
+        </ul>
+
+        <h2 class="mt-8 flex items-center gap-2 font-display text-xl font-bold text-[#0e3064]">
+          <ShieldCheck className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+          <span>Relación con Colfirma</span>
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600">
+          rnit.co ofrece una consulta rápida y pública en modo de solo lectura para personas jurídicas a partir de datos empresariales provistos por Colfirma. Cuando necesitas un análisis más profundo —establecimientos de comercio, contratación pública en SECOP II, registros de comercio exterior o calendario tributario personalizado—, cada tarjeta enlaza directamente a la ficha completa en colfirma.com.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3 border-t border-slate-100 pt-6 text-sm">
+          <a
+            href="/privacy"
+            class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 font-medium text-[#0e3064] transition-colors hover:bg-slate-100"
+          >
+            Política de privacidad
+          </a>
+          <a
+            href="/contact"
+            class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 font-medium text-[#0e3064] transition-colors hover:bg-slate-100"
+          >
+            Contacto
+          </a>
+          <a
+            href="https://github.com/colfirma/rnit.co"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-1 rounded-xl bg-[#1d4ed8] px-4 py-2 font-semibold text-white transition-colors hover:bg-blue-800"
+          >
+            <span>Ver código en GitHub</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
