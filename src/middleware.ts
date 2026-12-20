@@ -11,6 +11,10 @@ import {
   renderNotFoundMarkdown,
   renderPrivacyMarkdown,
 } from "./lib/agentContent";
+import {
+  CACHE_CONTROL_CONTENT_PAGE,
+  withHtmlPageHeaders,
+} from "./lib/pageHeaders";
 
 const MARKDOWN_ROUTES: Record<string, () => string> = {
   "/": renderHomeMarkdown,
@@ -33,30 +37,6 @@ function shouldSkip(pathname: string): boolean {
   return SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
-function appendVaryAccept(response: Response): Response {
-  const existing = response.headers.get("Vary");
-  const values = existing
-    ? existing
-        .split(",")
-        .map((v) => v.trim())
-        .filter(Boolean)
-    : [];
-
-  if (values.some((v) => v.toLowerCase() === "accept")) {
-    return response;
-  }
-
-  const headers = new Headers(response.headers);
-  values.push("Accept");
-  headers.set("Vary", values.join(", "));
-
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
-
 export const onRequest = defineMiddleware(async (context, next) => {
   const rawPathname = context.url.pathname;
   if (shouldSkip(rawPathname)) {
@@ -76,7 +56,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
           headers: {
             "Content-Type": "application/json; charset=utf-8",
             Vary: "Accept",
-            "Cache-Control": "public, max-age=300, s-maxage=3600",
+            "Cache-Control": CACHE_CONTROL_CONTENT_PAGE,
           },
         });
       }
@@ -88,7 +68,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
           headers: {
             "Content-Type": "text/markdown; charset=utf-8",
             Vary: "Accept",
-            "Cache-Control": "public, max-age=300, s-maxage=3600",
+            "Cache-Control": CACHE_CONTROL_CONTENT_PAGE,
           },
         },
       );
@@ -101,7 +81,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
         headers: {
           "Content-Type": "text/markdown; charset=utf-8",
           Vary: "Accept",
-          "Cache-Control": "public, max-age=300, s-maxage=3600",
+          "Cache-Control": CACHE_CONTROL_CONTENT_PAGE,
         },
       });
     }
@@ -125,7 +105,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const contentType = response.headers.get("Content-Type") ?? "";
   if (contentType.includes("text/html")) {
-    return appendVaryAccept(response);
+    return withHtmlPageHeaders(response, {
+      cacheable: isReadMethod && Object.hasOwn(MARKDOWN_ROUTES, pathname),
+    });
   }
 
   return response;

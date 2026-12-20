@@ -96,3 +96,36 @@ describe("markdown and agent renderers", () => {
     expect(md).toContain("## Capabilities");
   });
 });
+
+describe("privacy statements about natural-person numbers", () => {
+  // Direct /<number> links are server-rendered, so no statement may claim
+  // that cédulas never reach the server.
+  const forbidden = [
+    /Cálculo local módulo 11 \| Nunca/,
+    /Never\. Processed locally/,
+  ];
+
+  it("distinguishes the search box from direct links in the privacy page", () => {
+    const md = renderPrivacyMarkdown();
+    for (const pattern of forbidden) expect(md).not.toMatch(pattern);
+    expect(md).not.toContain("No se realiza ninguna petición de red");
+    expect(md).toContain("buscador");
+    expect(md).toContain("rnit.co/<número>");
+    expect(md).toContain("registros técnicos");
+  });
+
+  it("does the same in the home page Markdown", () => {
+    const md = renderHomeMarkdown();
+    for (const pattern of forbidden) expect(md).not.toMatch(pattern);
+    expect(md).toContain("rnit.co/<número>");
+  });
+
+  it("does the same in the agent mode payload", () => {
+    const { naturalPersonLookups } = buildAgentModePayload().privacy;
+    expect(naturalPersonLookups).not.toMatch(/^Never\./);
+    expect(naturalPersonLookups).toContain("search box");
+    expect(naturalPersonLookups).toContain("rnit.co/{number}");
+    expect(naturalPersonLookups).toContain("Cloudflare");
+    expect(renderAgentModeMarkdown()).toContain(naturalPersonLookups);
+  });
+});

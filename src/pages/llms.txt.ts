@@ -18,7 +18,7 @@ const LLMS_TXT = `# rnit.co
 ## Privacy Guarantee
 
 - Uploaded RUT PDFs are parsed 100% locally in the browser using \`pdfjs-dist\` with a self-hosted worker (\`/pdf.worker.min.mjs\`). PDF bytes are never uploaded to any server.
-- Natural-person identifiers and cédulas are never sent to the server.
+- Natural-person identifiers and cédulas are never looked up in any external service. Typed into the home page search box, they never leave the browser. Opened directly as \`https://rnit.co/{number}\`, the number reaches the server in the URL and is only used to compute the verification digit; it is not stored, but Cloudflare request logs may briefly retain the URL.
 - Only 9-digit legal-entity NITs starting with 8 or 9 trigger a stateless read-only lookup to \`/api/nit/{nit}\`.
 
 ## Project & Trust Pages

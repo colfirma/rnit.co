@@ -26,14 +26,15 @@ Colombian B2B workflows run on WhatsApp and RUT PDFs:
 | Data | Where it is processed | Sent to server? |
 | --- | --- | --- |
 | **RUT PDF files** | 100% client-side in your browser (`pdfjs-dist` Web Worker) | **Never** |
-| **Natural persons / cédulas** | Local modulus-11 check digit calculation only | **Never** |
+| **Natural persons / cédulas typed in the search box** | Modulus-11 check digit calculated in the browser | **Never** |
+| **Natural persons / cédulas opened as a `rnit.co/<number>` link** | Modulus-11 check digit calculated by the Worker, no upstream lookup | **In the URL only** (not stored; Cloudflare request logs may briefly retain it) |
 | **Legal entities (9-digit NIT starting with `8` or `9`)** | Read-only company card lookup via `/api/nit/<NIT>` | **Only the 9-digit NIT** (optional live status enrichment) |
 
 ---
 
 ## Tech Stack
 
-- **Framework:** [Astro](https://astro.build) + `@astrojs/cloudflare` (static prerendered homepage + SSR dynamic routes on Cloudflare Workers with Static Assets)
+- **Framework:** [Astro](https://astro.build) + `@astrojs/cloudflare` (SSR pages with Markdown content negotiation and cache headers on Cloudflare Workers, plus Static Assets)
 - **Interactive Islands:** React 19 + Tailwind CSS v4 + `lucide-react`
 - **Colombian Domain Packages:**
   - [`nit-verifier`](https://github.com/colfirma/nit-verifier) — DIAN modulus-11 verification digit calculation
