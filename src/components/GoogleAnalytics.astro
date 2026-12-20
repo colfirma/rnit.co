@@ -1,8 +1,16 @@
 ---
 // Google Analytics 4 (gtag.js). Renders nothing unless PUBLIC_GA_MEASUREMENT_ID
 // is set at build time, so local dev and forks stay untracked by default.
+//
+// Privacy: /<digits> pages for anything other than a company NIT (9 digits
+// starting with 8 or 9, see isCompanyNit in src/lib/nit.ts) may carry a
+// natural person's cédula in the URL and title. Those are replaced with a
+// generic placeholder before anything is sent to Google, including when they
+// show up as the referrer of the next page.
 const measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
-const isValid = measurementId && /^G-[A-Z0-9]+$/.test(measurementId);
+// PROD keeps `astro dev` sessions out of the real property even when .env is set.
+const isValid =
+  import.meta.env.PROD && measurementId && /^G-[A-Z0-9]+$/.test(measurementId);
 ---
 
 {isValid && (
@@ -18,8 +26,28 @@ const isValid = measurementId && /^G-[A-Z0-9]+$/.test(measurementId);
         window.dataLayer.push(arguments);
       }
       window.gtag = gtag;
+
+      var REDACTED_PATH = "/persona-natural";
+      function isPersonalIdPath(pathname) {
+        return /^\/\d+\/?$/.test(pathname) && !/^\/[89]\d{8}\/?$/.test(pathname);
+      }
+
+      var config = {};
+      if (isPersonalIdPath(location.pathname)) {
+        config.page_location = location.origin + REDACTED_PATH;
+        config.page_title = "Persona natural | rnit.co";
+      }
+      if (document.referrer) {
+        try {
+          var ref = new URL(document.referrer);
+          if (ref.origin === location.origin && isPersonalIdPath(ref.pathname)) {
+            config.page_referrer = ref.origin + REDACTED_PATH;
+          }
+        } catch (_) {}
+      }
+
       gtag("js", new Date());
-      gtag("config", measurementId);
+      gtag("config", measurementId, config);
     </script>
   </>
 )}
