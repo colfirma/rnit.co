@@ -115,6 +115,7 @@ All environment variables are optional; defaults point to `https://colfirma.com`
 | --- | --- |
 | `COLFIRMA_API_URL` | Upstream base URL for company previews (defaults to `https://colfirma.com`) |
 | `RNIT_CO_API_KEY` | Bearer key for Colfirma's `/api/internal/companies/[nit]` endpoint (falls back to `/api/companies/[nit]/preview` when unset) |
+| `PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 measurement ID (`G-…`). Inlined at build time; GA4 is not loaded when unset |
 
 ---
 

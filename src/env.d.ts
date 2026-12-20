@@ -9,3 +9,7 @@ declare module "*.woff?inline" {
   const dataUri: string;
   export default dataUri;
 }
+
+interface ImportMetaEnv {
+  readonly PUBLIC_GA_MEASUREMENT_ID?: string;
+}
