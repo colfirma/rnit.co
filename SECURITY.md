@@ -6,7 +6,8 @@
 
 1. **Client-side PDF parsing:** Uploaded RUT PDFs are parsed exclusively in the user's browser using `pdfjs-dist`. PDF bytes are never transmitted to any server.
 2. **No natural-person lookups:** Only 9-digit company NITs starting with `8` or `9` trigger an upstream company preview request. Cédulas and natural-person identifiers remain local.
-3. **Stateless server:** `rnit.co` maintains no user database, cookies, or session storage.
+3. **Stateless server:** `rnit.co` maintains no user database or server-side session storage.
+4. **Usage analytics:** Google Analytics 4 (first-party `_ga` cookies) measures aggregate page views when `PUBLIC_GA_MEASUREMENT_ID` is set at build time. It never receives PDF contents, and the URL and title of `/<digits>` pages that are not company NITs (possible cédulas) are replaced with a generic placeholder before being sent to Google.
 
 ## Reporting a Vulnerability
 

@@ -2,6 +2,76 @@
 import { NitQuickInput } from "../components/NitQuickInput";
 import { RutReader } from "../components/RutReader";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+export const prerender = false;
+
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: "rnit.co",
+      url: "https://rnit.co",
+      description:
+        "Verifica cualquier NIT colombiano al instante con su dígito de verificación o extrae los datos de uno o varios RUT en PDF directo a Excel, 100% en tu navegador.",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      inLanguage: "es-CO",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "COP",
+      },
+      author: {
+        "@id": "https://rnit.co/#organization",
+      },
+      sameAs: ["https://github.com/colfirma/rnit.co", "https://colfirma.com"],
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://rnit.co/#organization",
+      name: "Colfirma",
+      legalName: "Colfirma S.A.S.",
+      taxID: "902.130.101-5",
+      url: "https://colfirma.com",
+      email: "hola@colfirma.com",
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: "hola@colfirma.com",
+          url: "https://colfirma.com/contacto",
+          availableLanguage: ["es-CO", "es"],
+        },
+        {
+          "@type": "ContactPoint",
+          contactType: "technical support",
+          email: "soporte@colfirma.com",
+          url: "https://colfirma.com/contacto",
+          availableLanguage: ["es-CO", "es"],
+        },
+      ],
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Bogotá D.C.",
+        addressCountry: "CO",
+      },
+      sameAs: [
+        "https://github.com/colfirma/rnit.co",
+        "https://github.com/colfirma",
+        "https://www.linkedin.com/company/colfirma-sas/",
+        "https://rnit.co",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      name: "rnit.co",
+      url: "https://rnit.co",
+      inLanguage: "es-CO",
+    },
+  ],
+};
 ---
 
 <BaseLayout
@@ -10,6 +80,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   canonical="https://rnit.co/"
   ogImage="https://rnit.co/og/home.png"
   ogImageAlt="rnit.co — Consulta rápida de NIT y lector local de RUT en PDF"
+  jsonLd={homeJsonLd}
 >
   <section id="consultar" class="bg-hero-dots border-b border-slate-200/80 py-14 sm:py-20">
     <div class="mx-auto max-w-5xl px-4 sm:px-6">
