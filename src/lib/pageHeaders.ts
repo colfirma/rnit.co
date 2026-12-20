@@ -1,11 +1,16 @@
 /**
- * Cache policy for the content pages (/, /about, /contact, /privacy) and their
- * Markdown variants. These pages are server-rendered so the middleware can
- * negotiate Markdown, but their HTML never changes between deploys, so
- * browsers and shared caches may reuse it. The short browser max-age keeps a
- * cached page from pointing at hashed /_astro/ assets of an old deploy for long.
+ * Cache policy for the Markdown/JSON variants of the content pages. They
+ * reference no other files, so browsers and shared caches may reuse them.
  */
 export const CACHE_CONTROL_CONTENT_PAGE = "public, max-age=300, s-maxage=3600";
+
+/**
+ * Cache policy for the HTML of the content pages (/, /about, /contact,
+ * /privacy). The HTML points at content-hashed /_astro/ files that a new
+ * deploy stops serving, so a cached copy must be revalidated on every use,
+ * the same policy Cloudflare gave these pages when they were static assets.
+ */
+export const CACHE_CONTROL_CONTENT_HTML = "public, max-age=0, must-revalidate";
 
 function hasVaryAccept(headers: Headers): boolean {
   const vary = headers.get("Vary");
@@ -19,7 +24,8 @@ function hasVaryAccept(headers: Headers): boolean {
 /**
  * Adds `Vary: Accept` to an HTML response (the same URL can also return
  * Markdown) and, when `cacheable` is set and the page rendered successfully,
- * a public Cache-Control. A Cache-Control set by the page itself always wins.
+ * a Cache-Control that revalidates on every use. A Cache-Control set by the
+ * page itself always wins.
  */
 export function withHtmlPageHeaders(
   response: Response,
@@ -35,7 +41,7 @@ export function withHtmlPageHeaders(
 
   const headers = new Headers(response.headers);
   if (addVary) headers.append("Vary", "Accept");
-  if (addCache) headers.set("Cache-Control", CACHE_CONTROL_CONTENT_PAGE);
+  if (addCache) headers.set("Cache-Control", CACHE_CONTROL_CONTENT_HTML);
 
   return new Response(response.body, {
     status: response.status,
