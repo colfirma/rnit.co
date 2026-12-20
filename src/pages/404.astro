@@ -1,11 +1,18 @@
 ---
 import { ArrowLeft, Compass } from "lucide-react";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { normalizePathname } from "../lib/agentContent";
 
 export const prerender = false;
 
 Astro.response.status = 404;
 Astro.response.headers.set("Cache-Control", "no-store");
+
+// /[nit] rewrites non-NIT paths here; originPathname keeps the path the
+// visitor actually requested instead of "/404" (Astro adds a trailing slash).
+const requestedPath = normalizePathname(
+  Astro.originPathname || Astro.url.pathname,
+);
 ---
 
 <BaseLayout
@@ -25,7 +32,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
           Página no encontrada
         </h1>
         <p class="mt-3 text-sm leading-relaxed text-slate-600">
-          La dirección <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">{Astro.url.pathname}</code> no existe en rnit.co o no corresponde a un NIT colombiano válido. Puedes volver al inicio o explorar los enlaces principales del sitio.
+          La dirección <code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-800">{requestedPath}</code> no existe en rnit.co o no corresponde a un NIT colombiano válido. Puedes volver al inicio o explorar los enlaces principales del sitio.
         </p>
 
         <div class="mt-6 flex flex-wrap gap-3">

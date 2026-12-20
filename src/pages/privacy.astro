@@ -17,13 +17,13 @@ const privacyJsonLd = {
   url: "https://rnit.co/privacy",
   inLanguage: "es-CO",
   description:
-    "Conoce cómo rnit.co procesa los archivos RUT PDF 100% en tu navegador, sin subir documentos ni consultar datos de personas naturales.",
+    "Conoce cómo rnit.co procesa los archivos RUT PDF 100% en tu navegador y qué ocurre con los NITs y cédulas que consultas.",
 };
 ---
 
 <BaseLayout
   title="Política de privacidad — rnit.co"
-  description="Conoce cómo rnit.co procesa los archivos RUT PDF 100% en tu navegador, sin subir documentos ni consultar datos de personas naturales."
+  description="Conoce cómo rnit.co procesa los archivos RUT PDF 100% en tu navegador y qué ocurre con los NITs y cédulas que consultas."
   canonical="https://rnit.co/privacy"
   ogImage="https://rnit.co/og/home.png"
   ogImageAlt="Política de privacidad de rnit.co"
@@ -73,9 +73,14 @@ const privacyJsonLd = {
                 <td class="px-4 py-3 font-semibold text-emerald-700">Nunca</td>
               </tr>
               <tr>
-                <td class="px-4 py-3 font-medium">Personas naturales y cédulas</td>
-                <td class="px-4 py-3">Cálculo local módulo 11 (DIAN)</td>
-                <td class="px-4 py-3 font-semibold text-emerald-700">Nunca</td>
+                <td class="px-4 py-3 font-medium">Cédulas y NITs de personas naturales escritos en el buscador</td>
+                <td class="px-4 py-3">Cálculo módulo 11 (DIAN) en tu navegador</td>
+                <td class="px-4 py-3 font-semibold text-emerald-700">No</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-medium">Cédulas y NITs de personas naturales abiertos como enlace (<code class="font-mono text-xs">rnit.co/&lt;número&gt;</code>)</td>
+                <td class="px-4 py-3">Cálculo módulo 11 en nuestro servidor (Cloudflare Workers), sin consultas a terceros</td>
+                <td class="px-4 py-3">Sí, el número viaja en la dirección. No lo guardamos, pero puede quedar en los registros técnicos temporales de Cloudflare</td>
               </tr>
               <tr>
                 <td class="px-4 py-3 font-medium">Personas jurídicas (NIT de 9 dígitos iniciado en 8 o 9)</td>
@@ -101,6 +106,9 @@ const privacyJsonLd = {
           </li>
           <li>
             <strong>Servidor sin estado:</strong> rnit.co no mantiene bases de datos de usuarios, no requiere inicio de sesión y no guarda sesiones en el servidor.
+          </li>
+          <li>
+            <strong>Cédulas en el buscador y en enlaces:</strong> Si escribes en el buscador de la página de inicio un número que no es NIT de persona jurídica, el dígito de verificación se calcula en tu navegador y el número no se envía. Si en cambio abres directamente un enlace como <code class="font-mono text-xs">rnit.co/&lt;número&gt;</code>, ese número llega a nuestro servidor como parte de la dirección: lo usamos solo para calcular el dígito de verificación, no lo consultamos en servicios externos ni lo guardamos, pero los registros técnicos de Cloudflare, nuestro proveedor de infraestructura, pueden conservar la dirección solicitada durante unos días para diagnóstico.
           </li>
           <li>
             <strong>Analítica de uso (Google Analytics 4):</strong> Usamos Google Analytics 4 para medir de forma agregada cuántas personas visitan el sitio, qué páginas consultan y desde dónde llegan. Google Analytics usa cookies propias (<code class="font-mono text-xs">_ga</code>) y recibe datos técnicos como la dirección de la página, el navegador, el dispositivo y la ubicación aproximada. Nunca recibe el contenido de tus PDFs, y cuando consultas una cédula o el número de una persona natural, la dirección y el título de la página se reemplazan por un valor genérico antes de enviarse. Puedes bloquearlo con un bloqueador de contenido o con el{" "}

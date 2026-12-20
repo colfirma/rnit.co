@@ -88,7 +88,8 @@ rnit.co es una herramienta web gratuita, sin registro y de código abierto (MIT)
 | Dato | Dónde se procesa | ¿Se envía al servidor? |
 | --- | --- | --- |
 | Archivos PDF del RUT | 100% en el navegador (\`pdfjs-dist\`) | Nunca |
-| Personas naturales / cédulas | Cálculo local módulo 11 | Nunca |
+| Personas naturales / cédulas escritas en el buscador | Cálculo módulo 11 en el navegador | No |
+| Personas naturales / cédulas abiertas como enlace \`rnit.co/<número>\` | Cálculo módulo 11 en el servidor, sin consultas a terceros | Sí, en la URL (no se guarda; puede quedar en registros técnicos temporales de Cloudflare) |
 | Personas jurídicas (NIT 9 dígitos iniciado en 8 o 9) | Consulta de solo lectura vía \`/api/nit/<NIT>\` | Solo el NIT de 9 dígitos |
 
 ## Precios y acceso
@@ -175,7 +176,7 @@ export function renderPrivacyMarkdown(): string {
 ## Principios de privacidad
 
 1. **Los PDFs del RUT nunca salen de tu navegador:** El lector del Formulario 001 de la DIAN se ejecuta 100% en tu equipo mediante \`pdfjs-dist\` con un Web Worker autohospedado (\`/pdf.worker.min.mjs\`). Los bytes del documento jamás se transmiten ni almacenan en nuestros servidores ni en servicios de terceros.
-2. **Sin consultas en línea para personas naturales:** Las cédulas y los NITs de personas naturales se procesan únicamente de forma local para calcular su dígito de verificación (módulo 11 DIAN). No se realiza ninguna petición de red con esos identificadores.
+2. **Sin consultas en línea para personas naturales:** Las cédulas y los NITs de personas naturales nunca se consultan en servicios externos. Si los escribes en el buscador de la página de inicio, el dígito de verificación (módulo 11 DIAN) se calcula en tu navegador y el número no se envía. Si abres directamente un enlace \`rnit.co/<número>\`, el número llega a nuestro servidor como parte de la URL: solo se usa para calcular el dígito de verificación y no se guarda, aunque los registros técnicos de Cloudflare, nuestro proveedor de infraestructura, pueden conservar la URL solicitada durante unos días para diagnóstico.
 3. **Consultas limitadas a personas jurídicas:** Únicamente cuando el NIT tiene 9 dígitos y comienza por \`8\` o \`9\`, la aplicación puede hacer una petición de solo lectura a \`/api/nit/<NIT>\` para mostrar información empresarial pública (razón social, estado de matrícula, ciudad, año de renovación y códigos CIIU) proveniente de [colfirma.com](https://colfirma.com).
 4. **Servidor sin estado y sin cuentas:** rnit.co no utiliza base de datos de usuarios, inicio de sesión ni almacenamiento de sesiones en el servidor.
 5. **Analítica de uso con Google Analytics 4:** Medimos de forma agregada las visitas al sitio con Google Analytics 4, que usa cookies propias (\`_ga\`) y recibe datos técnicos como la dirección de la página, el navegador, el dispositivo y la ubicación aproximada. Nunca recibe el contenido de los PDFs, y en las páginas de cédulas o NITs de personas naturales la dirección y el título se reemplazan por un valor genérico antes de enviarse. Puedes bloquearlo con un bloqueador de contenido o con el [complemento de inhabilitación de Google Analytics](https://tools.google.com/dlpage/gaoptout?hl=es).
@@ -185,7 +186,8 @@ export function renderPrivacyMarkdown(): string {
 | Tipo de dato | Procesamiento | Transmisión al servidor |
 | --- | --- | --- |
 | Archivos PDF del RUT | Local en el navegador | Nunca |
-| NIT o cédula de persona natural | Cálculo local módulo 11 | Nunca |
+| NIT o cédula de persona natural escrito en el buscador | Cálculo módulo 11 en el navegador | No |
+| NIT o cédula de persona natural abierto como enlace \`rnit.co/<número>\` | Cálculo módulo 11 en el servidor, sin consultas a terceros | Sí, en la URL (no se guarda; puede quedar en registros técnicos temporales de Cloudflare) |
 | NIT de persona jurídica (9 dígitos iniciado en 8 o 9) | Consulta pública de solo lectura | Solo los 9 dígitos del NIT |
 | Uso del sitio (páginas visitadas, navegador, dispositivo, ubicación aproximada) | Google Analytics 4 | Sí, a Google, sin PDFs ni cédulas |
 
@@ -334,7 +336,7 @@ export function buildAgentModePayload(): AgentModePayload {
         responseType: "text/html",
         auth: "none",
         description:
-          "Renders a company verification card for legal entities or a local DIAN mod-11 verification digit page for natural persons.",
+          "Renders a company verification card for legal entities, or a DIAN mod-11 verification digit page (no external lookup) for other numbers.",
       },
       {
         method: "GET",
@@ -362,7 +364,8 @@ export function buildAgentModePayload(): AgentModePayload {
     ],
     privacy: {
       rutPdfUploads: "Never. PDF bytes stay 100% inside the browser.",
-      naturalPersonLookups: "Never. Processed locally with mod-11 math only.",
+      naturalPersonLookups:
+        "Never looked up in any external service. Typed into the home page search box, they stay in the browser (mod-11 math runs client-side). Opened directly as rnit.co/{number}, the number reaches the server in the URL and is only used to compute the mod-11 digit; it is not stored, but Cloudflare request logs may briefly retain the URL.",
       legalEntityLookups:
         "Read-only lookup using only the 9-digit NIT (prefix 8 or 9).",
       cookiesOrSessions:

@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Lock } from "lucide-react";
 import { type SubmitEventHandler, useState } from "react";
 import { parseNitInput } from "../lib/nit";
 
@@ -10,11 +10,23 @@ const EXAMPLES = [
 
 export function NitQuickInput() {
   const [raw, setRaw] = useState("");
+  const [checkedDigits, setCheckedDigits] = useState<string | null>(null);
   const parsed = parseNitInput(raw);
+  const localResult =
+    parsed && !parsed.isCompany && checkedDigits === parsed.digits
+      ? parsed
+      : null;
 
   const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
     if (!parsed) return;
+    // Privacy: only company NITs (9 digits starting with 8 or 9) leave the
+    // browser. Anything else may be a natural person's cédula, so the
+    // verification digit is shown here instead of requesting /<digits>.
+    if (!parsed.isCompany) {
+      setCheckedDigits(parsed.digits);
+      return;
+    }
     window.location.href = `/${parsed.digits}`;
   };
 
@@ -47,7 +59,9 @@ export function NitQuickInput() {
             disabled={!parsed}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d4ed8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 cursor-pointer"
           >
-            <span>Consultar</span>
+            <span>
+              {parsed && !parsed.isCompany ? "Calcular DV" : "Consultar"}
+            </span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
@@ -97,6 +111,40 @@ export function NitQuickInput() {
           </div>
         )}
       </div>
+
+      {localResult && (
+        <output
+          aria-live="polite"
+          className="mt-4 block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            Calculado en tu navegador · no se envió a ningún servidor
+          </span>
+          <span className="mt-3 block font-mono text-2xl font-bold text-[#0e3064] tabular-nums">
+            {localResult.formatted}
+          </span>
+          <span className="mt-2 block text-sm leading-relaxed text-slate-600">
+            El número{" "}
+            <strong className="font-mono tabular-nums">
+              {localResult.digits}
+            </strong>{" "}
+            tiene dígito de verificación{" "}
+            <strong className="font-mono">{localResult.calculatedDv}</strong>{" "}
+            según la regla módulo 11 de la DIAN. Como no es un NIT de persona
+            jurídica (9 dígitos iniciados en 8 o 9), puede ser una cédula, así
+            que no lo consultamos en línea. Si tienes el RUT en PDF, puedes
+            leerlo localmente en el{" "}
+            <a
+              href="#lector-rut"
+              className="font-semibold text-[#1d4ed8] hover:underline"
+            >
+              lector de RUT
+            </a>
+            .
+          </span>
+        </output>
+      )}
     </div>
   );
 }
